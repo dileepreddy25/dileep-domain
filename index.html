@@ -241,11 +241,11 @@
       </div>
 
       <p class="kicker">Welcome to my corner of the web</p>
-      <h1>I'm Dileep — Happy <span id="day-name"></span>!</h1>
+      <h1>I'm Dileep — Happy <span id="day-name">Day</span>!</h1>
 
       <div class="actions" id="actions">
-        <button class="btn" id="theme-btn" type="button">🎨 Switch Vibe</button>
-        <button class="btn" id="bgm-btn" type="button">🎸 Click me for music</button>
+        <button class="btn" id="theme-btn" type="button">Switch Vibe</button>
+        <button class="btn" id="bgm-btn" type="button">Click me for music</button>
       </div>
 
       <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
@@ -253,78 +253,285 @@
   </div>
 
   <script>
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const today = new Date().getDay();
-    document.getElementById("day-name").textContent = days[today];
-
-    // 1. Themes matched to cosmos.jpg colors (Nebula Violet, Golden Stardust, Supernova Rose)
-    const themes = [
-      {
-        name: "Nebula Violet",
-        base: "#050711",
-        tint: "rgba(6, 9, 20, 0.28)",
-        opacity: "0.96",
-        filter: "contrast(1.05) saturate(1.12)",
-        accent: "#93c5fd",
-        accent2: "#c084fc",
-        soft: "rgba(147, 197, 253, 0.14)",
-        border: "rgba(147, 197, 253, 0.42)",
-        cardBg: "rgba(10, 14, 28, 0.52)",
-        font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
-        h1Tracking: "-0.025em",
-        radius: "28px"
-      },
-      {
-        name: "Golden Stardust",
-        base: "#120c08",
-        tint: "rgba(24, 15, 10, 0.34)",
-        opacity: "0.95",
-        filter: "contrast(1.06) saturate(1.18) sepia(0.14)",
-        accent: "#fcd34d",
-        accent2: "#fb923c",
-        soft: "rgba(252, 211, 77, 0.15)",
-        border: "rgba(252, 211, 77, 0.45)",
-        cardBg: "rgba(24, 16, 12, 0.56)",
-        font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
-        h1Tracking: "-0.025em",
-        radius: "32px"
-      },
-      {
-        name: "Supernova Rose",
-        base: "#120718",
-        tint: "rgba(22, 8, 30, 0.32)",
-        opacity: "0.96",
-        filter: "contrast(1.06) saturate(1.2)",
-        accent: "#f0abfc",
-        accent2: "#fb7185",
-        soft: "rgba(240, 171, 252, 0.15)",
-        border: "rgba(240, 171, 252, 0.45)",
-        cardBg: "rgba(24, 10, 32, 0.58)",
-        font: '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
-        h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
-        h1Tracking: "-0.025em",
-        radius: "16px"
+    (function () {
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayEl = document.getElementById("day-name");
+      if (dayEl) {
+        dayEl.textContent = days[new Date().getDay()];
       }
-    ];
 
-    let themeIdx = 0;
-    const themeNameEl = document.getElementById("theme-name");
+      // 1. Themes matched to cosmos.jpg colors (Nebula Violet, Golden Stardust, Supernova Rose)
+      const themes = [
+        {
+          name: "Nebula Violet",
+          base: "#050711",
+          tint: "rgba(6, 9, 20, 0.28)",
+          opacity: "0.96",
+          filter: "contrast(1.05) saturate(1.12)",
+          accent: "#93c5fd",
+          accent2: "#c084fc",
+          soft: "rgba(147, 197, 253, 0.14)",
+          border: "rgba(147, 197, 253, 0.42)",
+          cardBg: "rgba(10, 14, 28, 0.52)",
+          font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
+          h1Tracking: "-0.025em",
+          radius: "28px"
+        },
+        {
+          name: "Golden Stardust",
+          base: "#120c08",
+          tint: "rgba(24, 15, 10, 0.34)",
+          opacity: "0.95",
+          filter: "contrast(1.06) saturate(1.18) sepia(0.14)",
+          accent: "#fcd34d",
+          accent2: "#fb923c",
+          soft: "rgba(252, 211, 77, 0.15)",
+          border: "rgba(252, 211, 77, 0.45)",
+          cardBg: "rgba(24, 16, 12, 0.56)",
+          font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
+          h1Tracking: "-0.025em",
+          radius: "32px"
+        },
+        {
+          name: "Supernova Rose",
+          base: "#120718",
+          tint: "rgba(22, 8, 30, 0.32)",
+          opacity: "0.96",
+          filter: "contrast(1.06) saturate(1.2)",
+          accent: "#f0abfc",
+          accent2: "#fb7185",
+          soft: "rgba(240, 171, 252, 0.15)",
+          border: "rgba(240, 171, 252, 0.45)",
+          cardBg: "rgba(24, 10, 32, 0.58)",
+          font: '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+          h1Size: "clamp(1.45rem, 3.5vw, 2.5rem)",
+          h1Tracking: "-0.025em",
+          radius: "16px"
+        }
+      ];
 
-    function cycleTheme() {
-      themeIdx = (themeIdx + 1) % themes.length;
-      const t = themes[themeIdx];
-      const root = document.documentElement.style;
+      let themeIdx = 0;
+      const themeNameEl = document.getElementById("theme-name");
+      const themeBtn = document.getElementById("theme-btn");
+      const card = document.getElementById("card");
 
-      root.setProperty("--bg-base", t.base);
-      root.setProperty("--cosmos-tint", t.tint);
-      root.setProperty("--cosmos-opacity", t.opacity);
-      root.setProperty("--cosmos-filter", t.filter);
-      root.setProperty("--accent", t.accent);
-      root.setProperty("--accent-2", t.accent2);
-      root.setProperty("--accent-soft", t.soft);
-      root.setProperty("--accent-border", t.border);
-      root.setProperty("--card-bg", t.cardBg);
-      root.setProperty("--font-sans", t.font);
-      root.setProperty("--h1-size", t.h1
+      function applyTheme(idx) {
+        const t = themes[idx];
+        const root = document.documentElement.style;
+
+        root.setProperty("--bg-base", t.base);
+        root.setProperty("--cosmos-tint", t.tint);
+        root.setProperty("--cosmos-opacity", t.opacity);
+        root.setProperty("--cosmos-filter", t.filter);
+        root.setProperty("--accent", t.accent);
+        root.setProperty("--accent-2", t.accent2);
+        root.setProperty("--accent-soft", t.soft);
+        root.setProperty("--accent-border", t.border);
+        root.setProperty("--card-bg", t.cardBg);
+        root.setProperty("--font-sans", t.font);
+        root.setProperty("--h1-size", t.h1Size);
+        root.setProperty("--h1-tracking", t.h1Tracking);
+        root.setProperty("--radius", t.radius);
+        if (themeNameEl) {
+          themeNameEl.textContent = t.name;
+        }
+      }
+
+      function cycleTheme() {
+        themeIdx = (themeIdx + 1) % themes.length;
+        applyTheme(themeIdx);
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          cycleTheme();
+        });
+      }
+
+      if (card) {
+        card.addEventListener("click", function (e) {
+          if (!e.target.closest("button")) {
+            cycleTheme();
+          }
+        });
+      }
+
+      // 2. Fingerpicked Guitar Loop (Karplus-Strong plucked string synthesis)
+      const bgmBtn = document.getElementById("bgm-btn");
+      let audioCtx = null;
+      let masterGain = null;
+      let nextNoteTimeout = null;
+      let bgmPlaying = false;
+      let step = 0;
+
+      const guitarPattern = [
+        { freq: 164.81, bass: 82.41, delay: 420 },
+        { freq: 246.94, bass: null,  delay: 420 },
+        { freq: 329.63, bass: null,  delay: 420 },
+        { freq: 392.00, bass: null,  delay: 460 },
+        { freq: 130.81, bass: 65.41, delay: 420 },
+        { freq: 196.00, bass: null,  delay: 420 },
+        { freq: 261.63, bass: null,  delay: 420 },
+        { freq: 329.63, bass: null,  delay: 460 },
+        { freq: 196.00, bass: 98.00, delay: 420 },
+        { freq: 293.66, bass: null,  delay: 420 },
+        { freq: 392.00, bass: null,  delay: 420 },
+        { freq: 493.88, bass: null,  delay: 460 },
+        { freq: 146.83, bass: 73.42, delay: 420 },
+        { freq: 220.00, bass: null,  delay: 420 },
+        { freq: 293.66, bass: null,  delay: 420 },
+        { freq: 369.99, bass: null,  delay: 520 }
+      ];
+
+      function pluckString(freq, decayTime, volume) {
+        if (!audioCtx || !masterGain) return;
+        const sampleRate = audioCtx.sampleRate;
+        const period = Math.max(2, Math.round(sampleRate / freq));
+        const length = Math.max(period + 1, Math.round(sampleRate * decayTime));
+
+        const buffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < period; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / period);
+        }
+
+        const damping = 0.9945;
+        for (let i = period; i < length; i++) {
+          const prev1 = data[i - period];
+          const prev2 = data[i - period - 1] !== undefined ? data[i - period - 1] : prev1;
+          data[i] = damping * 0.5 * (prev1 + prev2);
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+
+        const bodyFilter = audioCtx.createBiquadFilter();
+        bodyFilter.type = "lowpass";
+        bodyFilter.frequency.setValueAtTime(Math.min(3600, freq * 7), audioCtx.currentTime);
+        bodyFilter.frequency.exponentialRampToValueAtTime(
+          Math.max(320, freq * 1.6),
+          audioCtx.currentTime + decayTime * 0.8
+        );
+
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + decayTime);
+
+        source.connect(bodyFilter);
+        bodyFilter.connect(gain);
+        gain.connect(masterGain);
+
+        source.start(now);
+      }
+
+      function scheduleNextGuitarNote() {
+        if (!bgmPlaying) return;
+        const item = guitarPattern[step % guitarPattern.length];
+        pluckString(item.freq, 2.2, 0.15);
+        if (item.bass) {
+          pluckString(item.bass, 2.6, 0.17);
+        }
+        step++;
+
+        nextNoteTimeout = setTimeout(scheduleNextGuitarNote, item.delay);
+      }
+
+      async function startBgm() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+
+        bgmPlaying = true;
+        if (bgmBtn) {
+          bgmBtn.textContent = "Music playing";
+          bgmBtn.classList.add("active");
+        }
+
+        if (nextNoteTimeout) {
+          clearTimeout(nextNoteTimeout);
+        }
+        scheduleNextGuitarNote();
+      }
+
+      function stopBgm() {
+        bgmPlaying = false;
+        if (bgmBtn) {
+          bgmBtn.textContent = "Click me for music";
+          bgmBtn.classList.remove("active");
+        }
+        if (nextNoteTimeout) {
+          clearTimeout(nextNoteTimeout);
+          nextNoteTimeout = null;
+        }
+        if (audioCtx && audioCtx.state === "running") {
+          audioCtx.suspend();
+        }
+      }
+
+      if (bgmBtn) {
+        bgmBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (bgmPlaying) {
+            stopBgm();
+          } else {
+            startBgm();
+          }
+        });
+      }
+
+      // 3. Cursor spotlight & 3D card tilt
+      document.addEventListener("mousemove", function (e) {
+        const mxPct = ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%";
+        const myPct = ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%";
+        document.documentElement.style.setProperty("--mx", mxPct);
+        document.documentElement.style.setProperty("--my", myPct);
+
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const insideCard =
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+
+        if (insideCard) {
+          const relX = e.clientX - rect.left;
+          const relY = e.clientY - rect.top;
+          card.style.setProperty("--card-mx", relX + "px");
+          card.style.setProperty("--card-my", relY + "px");
+          card.style.setProperty("--spotlight-opacity", "1");
+
+          const normX = relX / rect.width - 0.5;
+          const normY = relY / rect.height - 0.5;
+          const rotateY = (normX * 14).toFixed(2);
+          const rotateX = (-normY * 14).toFixed(2);
+          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+        } else {
+          card.style.setProperty("--spotlight-opacity", "0");
+          card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+        }
+      });
+
+      document.addEventListener("mouseleave", function () {
+        if (!card) return;
+        card.style.setProperty("--spotlight-opacity", "0");
+        card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      });
+    })();
+  </script>
+</body>
+</html>
