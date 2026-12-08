@@ -47,7 +47,6 @@
       transition: background-color 0.5s ease, color 0.4s ease;
     }
 
-    /* Main cosmos photograph */
     body::before {
       content: "";
       position: fixed;
@@ -65,7 +64,6 @@
       transition: opacity 0.5s ease, filter 0.5s ease, background-image 0.5s ease;
     }
 
-    /* Subtle edge vignette + soft cursor spotlight (keeps nebula center crisp) */
     body::after {
       content: "";
       position: fixed;
@@ -363,55 +361,121 @@
       }
     });
 
-    // 2. Music toggle (Gentle Web Audio ambient melody)
+    // 2. Interstellar-inspired space ostinato & deep pad (Web Audio API)
     const bgmBtn = document.getElementById("bgm-btn");
     let audioCtx = null;
+    let masterGain = null;
+    let droneOsc1 = null;
+    let droneOsc2 = null;
     let bgmTimer = null;
     let bgmPlaying = false;
 
-    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 440.00, 349.23, 329.63];
-    let noteStep = 0;
+    // A minor / F major cosmic ostinato pattern (in Hz)
+    const ostinatoNotes = [
+      220.00, 329.63, 261.63, 392.00,
+      220.00, 329.63, 293.66, 392.00,
+      174.61, 261.63, 220.00, 349.23,
+      196.00, 293.66, 246.94, 392.00
+    ];
+    let step = 0;
 
-    function playAmbientNote(freq) {
-      if (!audioCtx) return;
+    function playOstinatoPulse(freq, isDownbeat) {
+      if (!audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
+
+      // Warm filtered pulse
       const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
 
-      osc.type = "sine";
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(isDownbeat ? 1150 : 820, now);
+      filter.Q.setValueAtTime(1.8, now);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const peak = isDownbeat ? 0.055 : 0.032;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
 
       osc.start(now);
-      osc.stop(now + 1.4);
+      osc.stop(now + 0.36);
+    }
+
+    function startDrone() {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+
+      droneOsc1 = audioCtx.createOscillator();
+      droneOsc2 = audioCtx.createOscillator();
+      const droneFilter = audioCtx.createBiquadFilter();
+      const droneGain = audioCtx.createGain();
+
+      // Deep A1 & A2 space pad
+      droneOsc1.type = "sawtooth";
+      droneOsc1.frequency.setValueAtTime(55.00, now);
+
+      droneOsc2.type = "sine";
+      droneOsc2.frequency.setValueAtTime(110.00, now);
+
+      droneFilter.type = "lowpass";
+      droneFilter.frequency.setValueAtTime(220, now);
+
+      droneGain.gain.setValueAtTime(0.0001, now);
+      droneGain.gain.exponentialRampToValueAtTime(0.045, now + 1.2);
+
+      droneOsc1.connect(droneFilter);
+      droneOsc2.connect(droneFilter);
+      droneFilter.connect(droneGain);
+      droneGain.connect(masterGain);
+
+      droneOsc1.start(now);
+      droneOsc2.start(now);
+    }
+
+    function stopDrone() {
+      try {
+        if (droneOsc1) { droneOsc1.stop(); droneOsc1.disconnect(); }
+        if (droneOsc2) { droneOsc2.stop(); droneOsc2.disconnect(); }
+      } catch (_) {}
+      droneOsc1 = null;
+      droneOsc2 = null;
     }
 
     function startBgm() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) {
         audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
       }
 
+      stopDrone();
+      startDrone();
+
       bgmPlaying = true;
       bgmBtn.textContent = "🎵 Music playing";
       bgmBtn.classList.add("active");
 
-      playAmbientNote(notes[noteStep % notes.length]);
-      noteStep++;
+      const tick = () => {
+        const idx = step % ostinatoNotes.length;
+        playOstinatoPulse(ostinatoNotes[idx], idx % 4 === 0);
+        step++;
+      };
 
-      bgmTimer = setInterval(() => {
-        playAmbientNote(notes[noteStep % notes.length]);
-        noteStep++;
-      }, 650);
+      tick();
+      // ~165 BPM eighth-note pulse (~182ms) for a steady, driving space ostinato
+      bgmTimer = setInterval(tick, 182);
     }
 
     function stopBgm() {
@@ -422,6 +486,7 @@
         clearInterval(bgmTimer);
         bgmTimer = null;
       }
+      stopDrone();
     }
 
     bgmBtn.addEventListener("click", (e) => {
