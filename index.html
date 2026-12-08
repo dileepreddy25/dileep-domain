@@ -4,7 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dileep Reddy Tenali</title>
+  <meta name="description" content="Welcome to my corner of the web. I'm Dileep Reddy Tenali." />
+
   <style>
+    :root {
+      --bg-1: #3730a3;
+      --bg-2: #0d9488;
+      --bg-base: #070b14;
+      --accent: #5eead4;
+      --accent-2: #818cf8;
+      --accent-soft: rgba(94, 234, 212, 0.14);
+      --accent-border: rgba(94, 234, 212, 0.42);
+      --card-bg: rgba(15, 23, 42, 0.58);
+      --card-border: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 28px;
+      --mx: 50%;
+      --my: 50%;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -12,60 +32,530 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 1.5rem;
-      color: #f8fafc;
-      background: radial-gradient(circle at top left, #312e81, transparent 45%),
-                  radial-gradient(circle at bottom right, #0f766e, transparent 45%),
-                  #0f172a;
+      color: var(--text-main);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(650px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 45%),
+        radial-gradient(circle at 12% 15%, var(--bg-1), transparent 48%),
+        radial-gradient(circle at 88% 85%, var(--bg-2), transparent 48%);
+      overflow: hidden;
+      position: relative;
+      transition: background-color 0.5s ease, background-image 0.5s ease, color 0.4s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scene {
+      perspective: 1100px;
+      width: 100%;
+      max-width: 720px;
+      position: relative;
+      z-index: 2;
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 24px;
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-radius: var(--radius);
       padding: 3.25rem 2.5rem;
-      max-width: 680px;
-      width: 100%;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out, border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        340px circle at var(--card-mx, 50%) var(--card-my, 50%),
+        rgba(255, 255, 255, 0.16),
+        transparent 70%
+      );
+      opacity: var(--spotlight-opacity, 0);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 2;
+      transform: translateZ(18px);
+    }
+
+    .theme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .theme-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
 
     .kicker {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: #5eead4;
-      margin-bottom: 1rem;
-      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+      font-weight: 700;
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4vw, 2.6rem);
-      font-weight: 700;
-      line-height: 1.3;
+      font-size: clamp(1.85rem, 4.2vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.8rem;
     }
 
     h1 span {
-      color: #5eead4;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .vibe-line {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 2.1rem;
+      min-height: 1.5em;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: var(--bg-base);
+      border-color: var(--accent);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      filter: brightness(1.12);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .hint {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .floater {
+      position: fixed;
+      font-size: 1.8rem;
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+      animation: floatUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 25;
+      animation: confettiFall var(--dur, 1.4s) cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.75) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), -190px) scale(1.45) rotate(var(--rot, 24deg));
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx, 80px), var(--ty, 260px)) rotate(var(--tr, 540deg)) scale(0.7);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .btn, body, .floater, .confetti-piece {
+        transition: none !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <p class="kicker">Welcome to my corner of the web</p>
-    <h1>I'm Dileep - Happy <span id="day-name"></span>!</h1>
-  </main>
+  <div class="scene">
+    <main class="card" id="card" title="Click the card to cycle themes">
+      <div class="theme-badge">
+        <span class="theme-dot"></span>
+        <span>Theme: <strong id="theme-name">Midnight Glass</strong></span>
+      </div>
+
+      <p class="kicker">Welcome to my corner of the web</p>
+      <h1>I'm Dileep — Happy <span id="day-name"></span>!</h1>
+      <p class="vibe-line" id="vibe-line"></p>
+
+      <div class="actions" id="actions">
+        <button class="btn" id="wave-btn" type="button">👋 Wave (<span id="wave-count">0</span>)</button>
+        <button class="btn" id="theme-btn" type="button">🎨 Switch Vibe</button>
+        <button class="btn" id="confetti-btn" type="button">🎉 Confetti</button>
+        <button class="btn" id="bgm-btn" type="button">🎵 BGM: Off</button>
+      </div>
+
+      <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
+    </main>
+  </div>
+
+  <!-- Optional: If you upload a royalty-free MP3 named bgm.mp3 to your repo,
+       you can play it instead of the synth loop in the script below. -->
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="none"></audio>
 
   <script>
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    document.getElementById("day-name").textContent = days[new Date().getDay()];
+    const quips = [
+      "Sunday recharge: slow mornings, good coffee, zero rush.",
+      "Fresh week, fresh tabs, full momentum.",
+      "Monday’s slightly more cooperative sibling.",
+      "Midweek checkpoint — right on track.",
+      "Almost Friday — energy is officially climbing.",
+      "Weekend loading… smooth sailing ahead.",
+      "Saturday mode: out of office mentally, enjoying the day."
+    ];
+
+    const today = new Date().getDay();
+    document.getElementById("day-name").textContent = days[today];
+    document.getElementById("vibe-line").textContent = quips[today];
+
+    // 1. Themes
+    const themes = [
+      {
+        name: "Midnight Glass",
+        bg1: "#3730a3",
+        bg2: "#0d9488",
+        base: "#070b14",
+        accent: "#5eead4",
+        accent2: "#818cf8",
+        soft: "rgba(94, 234, 212, 0.14)",
+        border: "rgba(94, 234, 212, 0.42)",
+        cardBg: "rgba(15, 23, 42, 0.58)",
+        font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        radius: "28px"
+      },
+      {
+        name: "Sunset Glow",
+        bg1: "#ea580c",
+        bg2: "#db2777",
+        base: "#170b12",
+        accent: "#fdba74",
+        accent2: "#f472b6",
+        soft: "rgba(253, 186, 116, 0.15)",
+        border: "rgba(253, 186, 116, 0.45)",
+        cardBg: "rgba(36, 14, 24, 0.6)",
+        font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        radius: "32px"
+      },
+      {
+        name: "Cyber Mint",
+        bg1: "#059669",
+        bg2: "#0284c7",
+        base: "#041214",
+        accent: "#34d399",
+        accent2: "#38bdf8",
+        soft: "rgba(52, 211, 153, 0.15)",
+        border: "rgba(52, 211, 153, 0.45)",
+        cardBg: "rgba(6, 28, 32, 0.62)",
+        font: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
+        radius: "20px"
+      },
+      {
+        name: "Retro Arcade",
+        bg1: "#9333ea",
+        bg2: "#f59e0b",
+        base: "#12071f",
+        accent: "#facc15",
+        accent2: "#e879f9",
+        soft: "rgba(250, 204, 21, 0.16)",
+        border: "rgba(250, 204, 21, 0.5)",
+        cardBg: "rgba(28, 12, 48, 0.66)",
+        font: '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+        radius: "16px"
+      }
+    ];
+
+    let themeIdx = 0;
+    const themeNameEl = document.getElementById("theme-name");
+
+    function cycleTheme() {
+      themeIdx = (themeIdx + 1) % themes.length;
+      const t = themes[themeIdx];
+      const root = document.documentElement.style;
+
+      root.setProperty("--bg-1", t.bg1);
+      root.setProperty("--bg-2", t.bg2);
+      root.setProperty("--bg-base", t.base);
+      root.setProperty("--accent", t.accent);
+      root.setProperty("--accent-2", t.accent2);
+      root.setProperty("--accent-soft", t.soft);
+      root.setProperty("--accent-border", t.border);
+      root.setProperty("--card-bg", t.cardBg);
+      root.setProperty("--font-sans", t.font);
+      root.setProperty("--radius", t.radius);
+      themeNameEl.textContent = t.name;
+    }
+
+    document.getElementById("theme-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      cycleTheme();
+    });
+
+    const card = document.getElementById("card");
+    card.addEventListener("click", (e) => {
+      if (!e.target.closest("button")) {
+        cycleTheme();
+      }
+    });
+
+    // 2. Wave reaction counter & floating emojis
+    let waves = 0;
+    const waveBtn = document.getElementById("wave-btn");
+    const waveCount = document.getElementById("wave-count");
+    const waveEmojis = ["👋", "✨", "🙌", "💫", "✌️"];
+
+    waveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      waves++;
+      waveCount.textContent = waves;
+
+      const rect = waveBtn.getBoundingClientRect();
+      const originX = e.clientX || rect.left + rect.width / 2;
+      const originY = e.clientY || rect.top + rect.height / 2;
+
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement("span");
+        el.className = "floater";
+        el.textContent = waveEmojis[Math.floor(Math.random() * waveEmojis.length)];
+        el.style.left = originX + "px";
+        el.style.top = originY + "px";
+        el.style.setProperty("--dx", (Math.random() * 140 - 70).toFixed(0) + "px");
+        el.style.setProperty("--rot", (Math.random() * 60 - 30).toFixed(0) + "deg");
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+      }
+    });
+
+    // 3. Confetti burst
+    const confettiColors = ["#5eead4", "#818cf8", "#f472b6", "#facc15", "#34d399", "#fb923c"];
+
+    function launchConfetti(originX, originY) {
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 90 + Math.random() * 210;
+        const tx = Math.cos(angle) * speed;
+        const ty = Math.sin(angle) * speed + 140;
+
+        piece.style.left = originX + "px";
+        piece.style.top = originY + "px";
+        piece.style.background = confettiColors[i % confettiColors.length];
+        piece.style.setProperty("--tx", tx.toFixed(0) + "px");
+        piece.style.setProperty("--ty", ty.toFixed(0) + "px");
+        piece.style.setProperty("--tr", (Math.random() * 720 - 360).toFixed(0) + "deg");
+        piece.style.setProperty("--dur", (1.05 + Math.random() * 0.65).toFixed(2) + "s");
+
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 1800);
+      }
+    }
+
+    document.getElementById("confetti-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rect = card.getBoundingClientRect();
+      launchConfetti(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2);
+    });
+
+    // 4. BGM toggle (Gentle Web Audio ambient melody)
+    const bgmBtn = document.getElementById("bgm-btn");
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmPlaying = false;
+
+    // Cmaj7 / Fmaj7 gentle notes (in Hz)
+    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 440.00, 349.23, 329.63];
+    let noteStep = 0;
+
+    function playAmbientNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 1.4);
+    }
+
+    function startBgm() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      bgmPlaying = true;
+      bgmBtn.textContent = "🎵 BGM: On";
+      bgmBtn.classList.add("active");
+
+      playAmbientNote(notes[noteStep % notes.length]);
+      noteStep++;
+
+      bgmTimer = setInterval(() => {
+        playAmbientNote(notes[noteStep % notes.length]);
+        noteStep++;
+      }, 650);
+    }
+
+    function stopBgm() {
+      bgmPlaying = false;
+      bgmBtn.textContent = "🎵 BGM: Off";
+      bgmBtn.classList.remove("active");
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    bgmBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgmPlaying) {
+        stopBgm();
+      } else {
+        startBgm();
+      }
+    });
+
+    // 5. Cursor spotlight & 3D card tilt
+    document.addEventListener("mousemove", (e) => {
+      const mxPct = ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%";
+      const myPct = ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%";
+      document.documentElement.style.setProperty("--mx", mxPct);
+      document.documentElement.style.setProperty("--my", myPct);
+
+      const rect = card.getBoundingClientRect();
+      const insideCard =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+
+      if (insideCard) {
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        card.style.setProperty("--card-mx", relX + "px");
+        card.style.setProperty("--card-my", relY + "px");
+        card.style.setProperty("--spotlight-opacity", "1");
+
+        const normX = (relX / rect.width) - 0.5;
+        const normY = (relY / rect.height) - 0.5;
+        const rotateY = (normX * 14).toFixed(2);
+        const rotateX = (-normY * 14).toFixed(2);
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+      } else {
+        card.style.setProperty("--spotlight-opacity", "0");
+        card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      }
+    });
+
+    document.addEventListener("mouseleave", () => {
+      card.style.setProperty("--spotlight-opacity", "0");
+      card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+    });
   </script>
 </body>
 </html>
