@@ -163,7 +163,7 @@
       line-height: 1.22;
       letter-spacing: var(--h1-tracking);
       white-space: nowrap;
-      margin-bottom: 0.8rem;
+      margin-bottom: 2.1rem;
     }
 
     h1 span {
@@ -171,13 +171,6 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-    }
-
-    .vibe-line {
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      margin-bottom: 2.1rem;
-      min-height: 1.5em;
     }
 
     .actions {
@@ -249,11 +242,10 @@
 
       <p class="kicker">Welcome to my corner of the web</p>
       <h1>I'm Dileep — Happy <span id="day-name"></span>!</h1>
-      <p class="vibe-line" id="vibe-line"></p>
 
       <div class="actions" id="actions">
         <button class="btn" id="theme-btn" type="button">🎨 Switch Vibe</button>
-        <button class="btn" id="bgm-btn" type="button">🎹 Click me for music</button>
+        <button class="btn" id="bgm-btn" type="button">🎸 Click me for music</button>
       </div>
 
       <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
@@ -262,19 +254,8 @@
 
   <script>
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const quips = [
-      "Sunday recharge: slow mornings, good coffee, zero rush.",
-      "Fresh week, fresh tabs, full momentum.",
-      "Monday’s slightly more cooperative sibling.",
-      "Midweek checkpoint — right on track.",
-      "Almost Friday — energy is officially climbing.",
-      "Weekend loading… smooth sailing ahead.",
-      "Saturday mode: out of office mentally, enjoying the day."
-    ];
-
     const today = new Date().getDay();
     document.getElementById("day-name").textContent = days[today];
-    document.getElementById("vibe-line").textContent = quips[today];
 
     // 1. Themes matched to cosmos.jpg colors (Nebula Violet, Golden Stardust, Supernova Rose)
     const themes = [
@@ -346,174 +327,4 @@
       root.setProperty("--accent-border", t.border);
       root.setProperty("--card-bg", t.cardBg);
       root.setProperty("--font-sans", t.font);
-      root.setProperty("--h1-size", t.h1Size);
-      root.setProperty("--h1-tracking", t.h1Tracking);
-      root.setProperty("--radius", t.radius);
-      themeNameEl.textContent = t.name;
-    }
-
-    document.getElementById("theme-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      cycleTheme();
-    });
-
-    const card = document.getElementById("card");
-    card.addEventListener("click", (e) => {
-      if (!e.target.closest("button")) {
-        cycleTheme();
-      }
-    });
-
-    // 2. Soft Piano Melody (Gentle key-press envelope + warm harmonic overtones)
-    const bgmBtn = document.getElementById("bgm-btn");
-    let audioCtx = null;
-    let masterGain = null;
-    let bgmTimer = null;
-    let bgmPlaying = false;
-
-    // Gentle piano melody notes (in Hz) across Cmaj7 -> Am7 -> Fmaj7 -> G6
-    const pianoSequence = [
-      { freq: 261.63, dur: 1.5 }, // C4
-      { freq: 329.63, dur: 1.5 }, // E4
-      { freq: 392.00, dur: 1.5 }, // G4
-      { freq: 493.88, dur: 2.0 }, // B4
-      { freq: 440.00, dur: 1.5 }, // A4
-      { freq: 392.00, dur: 1.5 }, // G4
-      { freq: 329.63, dur: 2.0 }, // E4
-      { freq: 349.23, dur: 1.5 }, // F4
-      { freq: 440.00, dur: 1.5 }, // A4
-      { freq: 523.25, dur: 2.0 }, // C5
-      { freq: 493.88, dur: 1.5 }, // B4
-      { freq: 392.00, dur: 2.2 }  // G4
-    ];
-    let step = 0;
-
-    function playPianoNote(freq, duration = 1.6) {
-      if (!audioCtx || !masterGain) return;
-      const now = audioCtx.currentTime;
-
-      // Low-pass filter simulates a felt/soft piano hammer
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(freq * 4.2, now);
-      filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + duration);
-
-      // Fundamental + soft octave overtone for natural piano warmth
-      const osc1 = audioCtx.createOscillator();
-      const gain1 = audioCtx.createGain();
-      osc1.type = "triangle";
-      osc1.frequency.setValueAtTime(freq, now);
-
-      gain1.gain.setValueAtTime(0.0001, now);
-      gain1.gain.linearRampToValueAtTime(0.065, now + 0.025);
-      gain1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      const osc2 = audioCtx.createOscillator();
-      const gain2 = audioCtx.createGain();
-      osc2.type = "sine";
-      osc2.frequency.setValueAtTime(freq * 2, now);
-
-      gain2.gain.setValueAtTime(0.0001, now);
-      gain2.gain.linearRampToValueAtTime(0.018, now + 0.015);
-      gain2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65);
-
-      osc1.connect(gain1);
-      osc2.connect(gain2);
-      gain1.connect(filter);
-      gain2.connect(filter);
-      filter.connect(masterGain);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + duration + 0.05);
-      osc2.stop(now + duration + 0.05);
-    }
-
-    function startBgm() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
-        masterGain.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
-      bgmPlaying = true;
-      bgmBtn.textContent = "🎹 Music playing";
-      bgmBtn.classList.add("active");
-
-      const current = pianoSequence[step % pianoSequence.length];
-      playPianoNote(current.freq, current.dur);
-      step++;
-
-      bgmTimer = setInterval(() => {
-        const item = pianoSequence[step % pianoSequence.length];
-        playPianoNote(item.freq, item.dur);
-        step++;
-      }, 950);
-    }
-
-    function stopBgm() {
-      bgmPlaying = false;
-      bgmBtn.textContent = "🎹 Click me for music";
-      bgmBtn.classList.remove("active");
-      if (bgmTimer) {
-        clearInterval(bgmTimer);
-        bgmTimer = null;
-      }
-      if (audioCtx && audioCtx.state === "running") {
-        audioCtx.suspend();
-      }
-    }
-
-    bgmBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (bgmPlaying) {
-        stopBgm();
-      } else {
-        startBgm();
-      }
-    });
-
-    // 3. Cursor spotlight & 3D card tilt
-    document.addEventListener("mousemove", (e) => {
-      const mxPct = ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%";
-      const myPct = ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%";
-      document.documentElement.style.setProperty("--mx", mxPct);
-      document.documentElement.style.setProperty("--my", myPct);
-
-      const rect = card.getBoundingClientRect();
-      const insideCard =
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom;
-
-      if (insideCard) {
-        const relX = e.clientX - rect.left;
-        const relY = e.clientY - rect.top;
-        card.style.setProperty("--card-mx", relX + "px");
-        card.style.setProperty("--card-my", relY + "px");
-        card.style.setProperty("--spotlight-opacity", "1");
-
-        const normX = (relX / rect.width) - 0.5;
-        const normY = (relY / rect.height) - 0.5;
-        const rotateY = (normX * 14).toFixed(2);
-        const rotateX = (-normY * 14).toFixed(2);
-        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
-      } else {
-        card.style.setProperty("--spotlight-opacity", "0");
-        card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-      }
-    });
-
-    document.addEventListener("mouseleave", () => {
-      card.style.setProperty("--spotlight-opacity", "0");
-      card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-    });
-  </script>
-</body>
-</html>
+      root.setProperty("--h1-size", t.h1
