@@ -8,15 +8,17 @@
 
   <style>
     :root {
-      --bg-1: #3730a3;
-      --bg-2: #0d9488;
-      --bg-base: #070b14;
-      --accent: #5eead4;
-      --accent-2: #818cf8;
-      --accent-soft: rgba(94, 234, 212, 0.14);
-      --accent-border: rgba(94, 234, 212, 0.42);
-      --card-bg: rgba(15, 23, 42, 0.58);
-      --card-border: rgba(255, 255, 255, 0.13);
+      --cosmos-img: url("cosmos.jpg");
+      --bg-base: #050711;
+      --cosmos-tint: rgba(6, 9, 20, 0.28);
+      --cosmos-opacity: 0.96;
+      --cosmos-filter: contrast(1.05) saturate(1.12);
+      --accent: #93c5fd;
+      --accent-2: #c084fc;
+      --accent-soft: rgba(147, 197, 253, 0.14);
+      --accent-border: rgba(147, 197, 253, 0.42);
+      --card-bg: rgba(10, 14, 28, 0.52);
+      --card-border: rgba(226, 232, 240, 0.16);
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -40,25 +42,39 @@
       padding: 1.5rem;
       color: var(--text-main);
       background-color: var(--bg-base);
-      background-image:
-        radial-gradient(650px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 45%),
-        radial-gradient(circle at 12% 15%, var(--bg-1), transparent 48%),
-        radial-gradient(circle at 88% 85%, var(--bg-2), transparent 48%);
       overflow: hidden;
       position: relative;
-      transition: background-color 0.5s ease, background-image 0.5s ease, color 0.4s ease;
+      transition: background-color 0.5s ease, color 0.4s ease;
     }
 
+    /* Main cosmos photograph */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      background-image:
+        linear-gradient(var(--cosmos-tint), var(--cosmos-tint)),
+        var(--cosmos-img);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      opacity: var(--cosmos-opacity);
+      filter: var(--cosmos-filter);
       pointer-events: none;
       z-index: 0;
+      transition: opacity 0.5s ease, filter 0.5s ease, background-image 0.5s ease;
+    }
+
+    /* Subtle edge vignette + soft cursor spotlight (keeps nebula center crisp) */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(520px circle at var(--mx) var(--my), rgba(224, 231, 255, 0.11), transparent 55%),
+        radial-gradient(circle at center, transparent 42%, rgba(4, 6, 15, 0.62) 100%);
+      pointer-events: none;
+      z-index: 1;
     }
 
     .scene {
@@ -73,14 +89,14 @@
       position: relative;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
       border-radius: var(--radius);
       padding: 3.25rem 2.5rem;
       text-align: center;
       box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        0 25px 65px rgba(2, 4, 12, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       transform-style: preserve-3d;
       transition: transform 0.14s ease-out, border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
       overflow: hidden;
@@ -93,7 +109,7 @@
       inset: 0;
       background: radial-gradient(
         340px circle at var(--card-mx, 50%) var(--card-my, 50%),
-        rgba(255, 255, 255, 0.16),
+        rgba(224, 231, 255, 0.15),
         transparent 70%
       );
       opacity: var(--spotlight-opacity, 0);
@@ -194,7 +210,7 @@
 
     .btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       filter: brightness(1.12);
     }
 
@@ -206,54 +222,12 @@
       margin-top: 1.5rem;
       font-size: 0.8rem;
       color: var(--text-muted);
-      opacity: 0.72;
-    }
-
-    .floater {
-      position: fixed;
-      font-size: 1.8rem;
-      pointer-events: none;
-      user-select: none;
-      z-index: 20;
-      animation: floatUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .confetti-piece {
-      position: fixed;
-      width: 10px;
-      height: 14px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 25;
-      animation: confettiFall var(--dur, 1.4s) cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
-    }
-
-    @keyframes floatUp {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.75) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx, 0px)), -190px) scale(1.45) rotate(var(--rot, 24deg));
-      }
-    }
-
-    @keyframes confettiFall {
-      0% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(0deg) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--tx, 80px), var(--ty, 260px)) rotate(var(--tr, 540deg)) scale(0.7);
-      }
+      opacity: 0.75;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .card, .btn, body, .floater, .confetti-piece {
+      .card, .btn, body, body::before {
         transition: none !important;
-        animation: none !important;
       }
     }
   </style>
@@ -263,7 +237,7 @@
     <main class="card" id="card" title="Click the card to cycle themes">
       <div class="theme-badge">
         <span class="theme-dot"></span>
-        <span>Theme: <strong id="theme-name">Midnight Glass</strong></span>
+        <span>Theme: <strong id="theme-name">Nebula Violet</strong></span>
       </div>
 
       <p class="kicker">Welcome to my corner of the web</p>
@@ -271,19 +245,13 @@
       <p class="vibe-line" id="vibe-line"></p>
 
       <div class="actions" id="actions">
-        <button class="btn" id="wave-btn" type="button">👋 Wave (<span id="wave-count">0</span>)</button>
         <button class="btn" id="theme-btn" type="button">🎨 Switch Vibe</button>
-        <button class="btn" id="confetti-btn" type="button">🎉 Confetti</button>
-        <button class="btn" id="bgm-btn" type="button">🎵 BGM: Off</button>
+        <button class="btn" id="bgm-btn" type="button">🎵 Click me for music</button>
       </div>
 
       <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
     </main>
   </div>
-
-  <!-- Optional: If you upload a royalty-free MP3 named bgm.mp3 to your repo,
-       you can play it instead of the synth loop in the script below. -->
-  <audio id="bgm-audio" src="bgm.mp3" loop preload="none"></audio>
 
   <script>
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -301,57 +269,61 @@
     document.getElementById("day-name").textContent = days[today];
     document.getElementById("vibe-line").textContent = quips[today];
 
-    // 1. Themes
+    // 1. Themes matched to cosmos.jpg colors
     const themes = [
       {
-        name: "Midnight Glass",
-        bg1: "#3730a3",
-        bg2: "#0d9488",
-        base: "#070b14",
-        accent: "#5eead4",
-        accent2: "#818cf8",
-        soft: "rgba(94, 234, 212, 0.14)",
-        border: "rgba(94, 234, 212, 0.42)",
-        cardBg: "rgba(15, 23, 42, 0.58)",
+        name: "Nebula Violet",
+        base: "#050711",
+        tint: "rgba(6, 9, 20, 0.28)",
+        opacity: "0.96",
+        filter: "contrast(1.05) saturate(1.12)",
+        accent: "#93c5fd",
+        accent2: "#c084fc",
+        soft: "rgba(147, 197, 253, 0.14)",
+        border: "rgba(147, 197, 253, 0.42)",
+        cardBg: "rgba(10, 14, 28, 0.52)",
         font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         radius: "28px"
       },
       {
-        name: "Sunset Glow",
-        bg1: "#ea580c",
-        bg2: "#db2777",
-        base: "#170b12",
-        accent: "#fdba74",
-        accent2: "#f472b6",
-        soft: "rgba(253, 186, 116, 0.15)",
-        border: "rgba(253, 186, 116, 0.45)",
-        cardBg: "rgba(36, 14, 24, 0.6)",
+        name: "Golden Stardust",
+        base: "#120c08",
+        tint: "rgba(24, 15, 10, 0.34)",
+        opacity: "0.95",
+        filter: "contrast(1.06) saturate(1.18) sepia(0.14)",
+        accent: "#fcd34d",
+        accent2: "#fb923c",
+        soft: "rgba(252, 211, 77, 0.15)",
+        border: "rgba(252, 211, 77, 0.45)",
+        cardBg: "rgba(24, 16, 12, 0.56)",
         font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         radius: "32px"
       },
       {
-        name: "Cyber Mint",
-        bg1: "#059669",
-        bg2: "#0284c7",
-        base: "#041214",
-        accent: "#34d399",
-        accent2: "#38bdf8",
-        soft: "rgba(52, 211, 153, 0.15)",
-        border: "rgba(52, 211, 153, 0.45)",
-        cardBg: "rgba(6, 28, 32, 0.62)",
+        name: "Cosmic Cyan",
+        base: "#041018",
+        tint: "rgba(5, 18, 28, 0.32)",
+        opacity: "0.96",
+        filter: "contrast(1.07) saturate(1.15) hue-rotate(12deg)",
+        accent: "#67e8f9",
+        accent2: "#818cf8",
+        soft: "rgba(103, 232, 249, 0.15)",
+        border: "rgba(103, 232, 249, 0.45)",
+        cardBg: "rgba(7, 20, 32, 0.56)",
         font: '"JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace',
         radius: "20px"
       },
       {
-        name: "Retro Arcade",
-        bg1: "#9333ea",
-        bg2: "#f59e0b",
-        base: "#12071f",
-        accent: "#facc15",
-        accent2: "#e879f9",
-        soft: "rgba(250, 204, 21, 0.16)",
-        border: "rgba(250, 204, 21, 0.5)",
-        cardBg: "rgba(28, 12, 48, 0.66)",
+        name: "Supernova Rose",
+        base: "#120718",
+        tint: "rgba(22, 8, 30, 0.32)",
+        opacity: "0.96",
+        filter: "contrast(1.06) saturate(1.2)",
+        accent: "#f0abfc",
+        accent2: "#fb7185",
+        soft: "rgba(240, 171, 252, 0.15)",
+        border: "rgba(240, 171, 252, 0.45)",
+        cardBg: "rgba(24, 10, 32, 0.58)",
         font: '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
         radius: "16px"
       }
@@ -365,9 +337,10 @@
       const t = themes[themeIdx];
       const root = document.documentElement.style;
 
-      root.setProperty("--bg-1", t.bg1);
-      root.setProperty("--bg-2", t.bg2);
       root.setProperty("--bg-base", t.base);
+      root.setProperty("--cosmos-tint", t.tint);
+      root.setProperty("--cosmos-opacity", t.opacity);
+      root.setProperty("--cosmos-filter", t.filter);
       root.setProperty("--accent", t.accent);
       root.setProperty("--accent-2", t.accent2);
       root.setProperty("--accent-soft", t.soft);
@@ -390,72 +363,12 @@
       }
     });
 
-    // 2. Wave reaction counter & floating emojis
-    let waves = 0;
-    const waveBtn = document.getElementById("wave-btn");
-    const waveCount = document.getElementById("wave-count");
-    const waveEmojis = ["👋", "✨", "🙌", "💫", "✌️"];
-
-    waveBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      waves++;
-      waveCount.textContent = waves;
-
-      const rect = waveBtn.getBoundingClientRect();
-      const originX = e.clientX || rect.left + rect.width / 2;
-      const originY = e.clientY || rect.top + rect.height / 2;
-
-      for (let i = 0; i < 7; i++) {
-        const el = document.createElement("span");
-        el.className = "floater";
-        el.textContent = waveEmojis[Math.floor(Math.random() * waveEmojis.length)];
-        el.style.left = originX + "px";
-        el.style.top = originY + "px";
-        el.style.setProperty("--dx", (Math.random() * 140 - 70).toFixed(0) + "px");
-        el.style.setProperty("--rot", (Math.random() * 60 - 30).toFixed(0) + "deg");
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1500);
-      }
-    });
-
-    // 3. Confetti burst
-    const confettiColors = ["#5eead4", "#818cf8", "#f472b6", "#facc15", "#34d399", "#fb923c"];
-
-    function launchConfetti(originX, originY) {
-      for (let i = 0; i < 36; i++) {
-        const piece = document.createElement("span");
-        piece.className = "confetti-piece";
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 90 + Math.random() * 210;
-        const tx = Math.cos(angle) * speed;
-        const ty = Math.sin(angle) * speed + 140;
-
-        piece.style.left = originX + "px";
-        piece.style.top = originY + "px";
-        piece.style.background = confettiColors[i % confettiColors.length];
-        piece.style.setProperty("--tx", tx.toFixed(0) + "px");
-        piece.style.setProperty("--ty", ty.toFixed(0) + "px");
-        piece.style.setProperty("--tr", (Math.random() * 720 - 360).toFixed(0) + "deg");
-        piece.style.setProperty("--dur", (1.05 + Math.random() * 0.65).toFixed(2) + "s");
-
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 1800);
-      }
-    }
-
-    document.getElementById("confetti-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const rect = card.getBoundingClientRect();
-      launchConfetti(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2);
-    });
-
-    // 4. BGM toggle (Gentle Web Audio ambient melody)
+    // 2. Music toggle (Gentle Web Audio ambient melody)
     const bgmBtn = document.getElementById("bgm-btn");
     let audioCtx = null;
     let bgmTimer = null;
     let bgmPlaying = false;
 
-    // Cmaj7 / Fmaj7 gentle notes (in Hz)
     const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 440.00, 349.23, 329.63];
     let noteStep = 0;
 
@@ -489,7 +402,7 @@
       }
 
       bgmPlaying = true;
-      bgmBtn.textContent = "🎵 BGM: On";
+      bgmBtn.textContent = "🎵 Music playing";
       bgmBtn.classList.add("active");
 
       playAmbientNote(notes[noteStep % notes.length]);
@@ -503,7 +416,7 @@
 
     function stopBgm() {
       bgmPlaying = false;
-      bgmBtn.textContent = "🎵 BGM: Off";
+      bgmBtn.textContent = "🎵 Click me for music";
       bgmBtn.classList.remove("active");
       if (bgmTimer) {
         clearInterval(bgmTimer);
@@ -520,7 +433,7 @@
       }
     });
 
-    // 5. Cursor spotlight & 3D card tilt
+    // 3. Cursor spotlight & 3D card tilt
     document.addEventListener("mousemove", (e) => {
       const mxPct = ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%";
       const myPct = ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%";
