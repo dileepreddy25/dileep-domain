@@ -253,7 +253,7 @@
 
       <div class="actions" id="actions">
         <button class="btn" id="theme-btn" type="button">🎨 Switch Vibe</button>
-        <button class="btn" id="bgm-btn" type="button">🎵 Click me for music</button>
+        <button class="btn" id="bgm-btn" type="button">🎹 Click me for music</button>
       </div>
 
       <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
@@ -364,52 +364,69 @@
       }
     });
 
-    // 2. Soothing slow-motion space sci-fi pad (Soft sine swells, zero harsh buzz)
+    // 2. Soft Piano Melody (Gentle key-press envelope + warm harmonic overtones)
     const bgmBtn = document.getElementById("bgm-btn");
     let audioCtx = null;
     let masterGain = null;
     let bgmTimer = null;
     let bgmPlaying = false;
 
-    const spaceChords = [
-      [146.83, 220.00, 277.18, 329.63],
-      [185.00, 277.18, 329.63, 415.30],
-      [123.47, 185.00, 220.00, 277.18],
-      [196.00, 246.94, 293.66, 369.99]
+    // Gentle piano melody notes (in Hz) across Cmaj7 -> Am7 -> Fmaj7 -> G6
+    const pianoSequence = [
+      { freq: 261.63, dur: 1.5 }, // C4
+      { freq: 329.63, dur: 1.5 }, // E4
+      { freq: 392.00, dur: 1.5 }, // G4
+      { freq: 493.88, dur: 2.0 }, // B4
+      { freq: 440.00, dur: 1.5 }, // A4
+      { freq: 392.00, dur: 1.5 }, // G4
+      { freq: 329.63, dur: 2.0 }, // E4
+      { freq: 349.23, dur: 1.5 }, // F4
+      { freq: 440.00, dur: 1.5 }, // A4
+      { freq: 523.25, dur: 2.0 }, // C5
+      { freq: 493.88, dur: 1.5 }, // B4
+      { freq: 392.00, dur: 2.2 }  // G4
     ];
-    let chordIdx = 0;
+    let step = 0;
 
-    function playSlowPadChord(freqs) {
+    function playPianoNote(freq, duration = 1.6) {
       if (!audioCtx || !masterGain) return;
       const now = audioCtx.currentTime;
-      const duration = 5.4;
 
-      freqs.forEach((freq, i) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
+      // Low-pass filter simulates a felt/soft piano hammer
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(freq * 4.2, now);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + duration);
 
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.setValueAtTime((i - 1.5) * 4.5, now);
+      // Fundamental + soft octave overtone for natural piano warmth
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
 
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(680, now);
-        filter.frequency.exponentialRampToValueAtTime(1150, now + duration * 0.5);
-        filter.frequency.exponentialRampToValueAtTime(620, now + duration);
+      gain1.gain.setValueAtTime(0.0001, now);
+      gain1.gain.linearRampToValueAtTime(0.065, now + 0.025);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.032, now + 1.8);
-        gain.gain.linearRampToValueAtTime(0.024, now + 3.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, now);
 
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(masterGain);
+      gain2.gain.setValueAtTime(0.0001, now);
+      gain2.gain.linearRampToValueAtTime(0.018, now + 0.015);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65);
 
-        osc.start(now);
-        osc.stop(now + duration + 0.05);
-      });
+      osc1.connect(gain1);
+      osc2.connect(gain2);
+      gain1.connect(filter);
+      gain2.connect(filter);
+      filter.connect(masterGain);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
     }
 
     function startBgm() {
@@ -417,7 +434,7 @@
       if (!audioCtx) {
         audioCtx = new AudioContextClass();
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.9, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
         masterGain.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") {
@@ -425,21 +442,23 @@
       }
 
       bgmPlaying = true;
-      bgmBtn.textContent = "🎵 Music playing";
+      bgmBtn.textContent = "🎹 Music playing";
       bgmBtn.classList.add("active");
 
-      playSlowPadChord(spaceChords[chordIdx % spaceChords.length]);
-      chordIdx++;
+      const current = pianoSequence[step % pianoSequence.length];
+      playPianoNote(current.freq, current.dur);
+      step++;
 
       bgmTimer = setInterval(() => {
-        playSlowPadChord(spaceChords[chordIdx % spaceChords.length]);
-        chordIdx++;
-      }, 4200);
+        const item = pianoSequence[step % pianoSequence.length];
+        playPianoNote(item.freq, item.dur);
+        step++;
+      }, 950);
     }
 
     function stopBgm() {
       bgmPlaying = false;
-      bgmBtn.textContent = "🎵 Click me for music";
+      bgmBtn.textContent = "🎹 Click me for music";
       bgmBtn.classList.remove("active");
       if (bgmTimer) {
         clearInterval(bgmTimer);
