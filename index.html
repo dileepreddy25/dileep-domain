@@ -212,13 +212,6 @@
       transform: scale(0.96);
     }
 
-    .hint {
-      margin-top: 1.5rem;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      opacity: 0.75;
-    }
-
     @media (max-width: 520px) {
       h1 {
         white-space: normal;
@@ -248,7 +241,6 @@
         <button class="btn" id="bgm-btn" type="button">Click me for music</button>
       </div>
 
-      <p class="hint">Tip: Move your cursor for spotlight &amp; tilt, or click the card to switch themes</p>
     </main>
   </div>
 
@@ -359,86 +351,161 @@
         });
       }
 
-      // 2. Fingerpicked Guitar Loop (Karplus-Strong plucked string synthesis)
+      // 2. Brisker South Indian Classical (Mohanam-inspired) + Tabla + Tanpura Drone
       const bgmBtn = document.getElementById("bgm-btn");
       let audioCtx = null;
       let masterGain = null;
-      let nextNoteTimeout = null;
+      let tanpuraOsc1 = null;
+      let tanpuraOsc2 = null;
+      let tanpuraGain = null;
+      let stepTimer = null;
       let bgmPlaying = false;
-      let step = 0;
+      let beatStep = 0;
 
-      const guitarPattern = [
-        { freq: 164.81, bass: 82.41, delay: 420 },
-        { freq: 246.94, bass: null,  delay: 420 },
-        { freq: 329.63, bass: null,  delay: 420 },
-        { freq: 392.00, bass: null,  delay: 460 },
-        { freq: 130.81, bass: 65.41, delay: 420 },
-        { freq: 196.00, bass: null,  delay: 420 },
-        { freq: 261.63, bass: null,  delay: 420 },
-        { freq: 329.63, bass: null,  delay: 460 },
-        { freq: 196.00, bass: 98.00, delay: 420 },
-        { freq: 293.66, bass: null,  delay: 420 },
-        { freq: 392.00, bass: null,  delay: 420 },
-        { freq: 493.88, bass: null,  delay: 460 },
-        { freq: 146.83, bass: 73.42, delay: 420 },
-        { freq: 220.00, bass: null,  delay: 420 },
-        { freq: 293.66, bass: null,  delay: 420 },
-        { freq: 369.99, bass: null,  delay: 520 }
+      // Expressive Raga Mohanam phrase with lively turnarounds (Sa=C4, Ri2=D4, Ga3=E4, Pa=G4, Da2=A4, Sa'=C5)
+      const ragaPhrase = [
+        { freq: 261.63, glideFrom: null,   dur: 0.52, accent: 1.0 },
+        { freq: 329.63, glideFrom: 293.66, dur: 0.48, accent: 0.85 },
+        { freq: 392.00, glideFrom: null,   dur: 0.56, accent: 1.05 },
+        { freq: 440.00, glideFrom: 392.00, dur: 0.45, accent: 0.9 },
+        { freq: 523.25, glideFrom: 440.00, dur: 0.68, accent: 1.15 },
+        { freq: 440.00, glideFrom: null,   dur: 0.44, accent: 0.88 },
+        { freq: 392.00, glideFrom: 440.00, dur: 0.50, accent: 0.95 },
+        { freq: 329.63, glideFrom: null,   dur: 0.45, accent: 0.85 },
+        { freq: 293.66, glideFrom: 329.63, dur: 0.46, accent: 0.88 },
+        { freq: 392.00, glideFrom: 293.66, dur: 0.54, accent: 1.02 },
+        { freq: 523.25, glideFrom: null,   dur: 0.52, accent: 1.1 },
+        { freq: 392.00, glideFrom: 523.25, dur: 0.65, accent: 0.92 }
       ];
 
-      function pluckString(freq, decayTime, volume) {
+      // 8-beat tabla groove with subtle pickup fills
+      const tablaCycle = [
+        "dha", "ta", "dhin", "dha",
+        "dha", "tin", "dhin", "ta"
+      ];
+
+      function startTanpuraDrone() {
         if (!audioCtx || !masterGain) return;
-        const sampleRate = audioCtx.sampleRate;
-        const period = Math.max(2, Math.round(sampleRate / freq));
-        const length = Math.max(period + 1, Math.round(sampleRate * decayTime));
-
-        const buffer = audioCtx.createBuffer(1, length, sampleRate);
-        const data = buffer.getChannelData(0);
-
-        for (let i = 0; i < period; i++) {
-          data[i] = (Math.random() * 2 - 1) * (1 - i / period);
-        }
-
-        const damping = 0.9945;
-        for (let i = period; i < length; i++) {
-          const prev1 = data[i - period];
-          const prev2 = data[i - period - 1] !== undefined ? data[i - period - 1] : prev1;
-          data[i] = damping * 0.5 * (prev1 + prev2);
-        }
-
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-
-        const bodyFilter = audioCtx.createBiquadFilter();
-        bodyFilter.type = "lowpass";
-        bodyFilter.frequency.setValueAtTime(Math.min(3600, freq * 7), audioCtx.currentTime);
-        bodyFilter.frequency.exponentialRampToValueAtTime(
-          Math.max(320, freq * 1.6),
-          audioCtx.currentTime + decayTime * 0.8
-        );
-
-        const gain = audioCtx.createGain();
+        stopTanpuraDrone();
         const now = audioCtx.currentTime;
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + decayTime);
 
-        source.connect(bodyFilter);
-        bodyFilter.connect(gain);
-        gain.connect(masterGain);
+        tanpuraGain = audioCtx.createGain();
+        tanpuraGain.gain.setValueAtTime(0.0001, now);
+        tanpuraGain.gain.linearRampToValueAtTime(0.036, now + 0.9);
+        tanpuraGain.connect(masterGain);
 
-        source.start(now);
+        tanpuraOsc1 = audioCtx.createOscillator();
+        tanpuraOsc1.type = "sine";
+        tanpuraOsc1.frequency.setValueAtTime(130.81, now);
+        tanpuraOsc1.connect(tanpuraGain);
+
+        tanpuraOsc2 = audioCtx.createOscillator();
+        tanpuraOsc2.type = "sine";
+        tanpuraOsc2.frequency.setValueAtTime(196.00, now);
+        tanpuraOsc2.connect(tanpuraGain);
+
+        tanpuraOsc1.start(now);
+        tanpuraOsc2.start(now);
       }
 
-      function scheduleNextGuitarNote() {
-        if (!bgmPlaying) return;
-        const item = guitarPattern[step % guitarPattern.length];
-        pluckString(item.freq, 2.2, 0.15);
-        if (item.bass) {
-          pluckString(item.bass, 2.6, 0.17);
-        }
-        step++;
+      function stopTanpuraDrone() {
+        try {
+          if (tanpuraOsc1) { tanpuraOsc1.stop(); tanpuraOsc1.disconnect(); }
+          if (tanpuraOsc2) { tanpuraOsc2.stop(); tanpuraOsc2.disconnect(); }
+          if (tanpuraGain) { tanpuraGain.disconnect(); }
+        } catch (_) {}
+        tanpuraOsc1 = null;
+        tanpuraOsc2 = null;
+        tanpuraGain = null;
+      }
 
-        nextNoteTimeout = setTimeout(scheduleNextGuitarNote, item.delay);
+      function playMelodicNote(note) {
+        if (!audioCtx || !masterGain || !note) return;
+        const now = audioCtx.currentTime;
+        const dur = note.dur || 0.55;
+        const vol = 0.062 * (note.accent || 1);
+
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        overtone.type = "sine";
+
+        if (note.glideFrom) {
+          const glideDur = Math.min(0.16, dur * 0.3);
+          osc.frequency.setValueAtTime(note.glideFrom, now);
+          osc.frequency.exponentialRampToValueAtTime(note.freq, now + glideDur);
+          overtone.frequency.setValueAtTime(note.glideFrom * 2, now);
+          overtone.frequency.exponentialRampToValueAtTime(note.freq * 2, now + glideDur);
+        } else {
+          osc.frequency.setValueAtTime(note.freq, now);
+          overtone.frequency.setValueAtTime(note.freq * 2, now);
+        }
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1950, now);
+        filter.frequency.exponentialRampToValueAtTime(680, now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.linearRampToValueAtTime(vol * 0.28, now + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0005, now + dur * 0.75);
+
+        osc.connect(filter);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + dur + 0.04);
+        overtone.stop(now + dur + 0.04);
+      }
+
+      function playTablaStroke(stroke, isPickupFill) {
+        if (!audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime;
+        const fillBoost = isPickupFill ? 1.15 : 1.0;
+
+        if (stroke === "dha" || stroke === "dhin") {
+          const bassOsc = audioCtx.createOscillator();
+          const bassGain = audioCtx.createGain();
+          bassOsc.type = "sine";
+          bassOsc.frequency.setValueAtTime(122, now);
+          bassOsc.frequency.exponentialRampToValueAtTime(56, now + 0.14);
+
+          bassGain.gain.setValueAtTime(0.0001, now);
+          bassGain.gain.linearRampToValueAtTime(0.1 * fillBoost, now + 0.01);
+          bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+
+          bassOsc.connect(bassGain);
+          bassGain.connect(masterGain);
+          bassOsc.start(now);
+          bassOsc.stop(now + 0.26);
+        }
+
+        const trebleFreq = stroke === "tin" ? 415.30 : stroke === "ta" ? 329.63 : 293.66;
+        const treOsc = audioCtx.createOscillator();
+        const treGain = audioCtx.createGain();
+        treOsc.type = "sine";
+        treOsc.frequency.setValueAtTime(trebleFreq * 1.14, now);
+        treOsc.frequency.exponentialRampToValueAtTime(trebleFreq, now + 0.025);
+
+        treGain.gain.setValueAtTime(0.0001, now);
+        treGain.gain.linearRampToValueAtTime(0.062 * fillBoost, now + 0.007);
+        treGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.17);
+
+        treOsc.connect(treGain);
+        treGain.connect(masterGain);
+        treOsc.start(now);
+        treOsc.stop(now + 0.19);
       }
 
       async function startBgm() {
@@ -448,12 +515,14 @@
         if (!audioCtx) {
           audioCtx = new AudioContextClass();
           masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+          masterGain.gain.setValueAtTime(0.88, audioCtx.currentTime);
           masterGain.connect(audioCtx.destination);
         }
         if (audioCtx.state === "suspended") {
           await audioCtx.resume();
         }
+
+        startTanpuraDrone();
 
         bgmPlaying = true;
         if (bgmBtn) {
@@ -461,10 +530,25 @@
           bgmBtn.classList.add("active");
         }
 
-        if (nextNoteTimeout) {
-          clearTimeout(nextNoteTimeout);
+        if (stepTimer) {
+          clearInterval(stepTimer);
         }
-        scheduleNextGuitarNote();
+
+        const tick = () => {
+          if (!bgmPlaying) return;
+          const tablaIdx = beatStep % tablaCycle.length;
+          const isPickupFill = beatStep > 0 && beatStep % 16 >= 14;
+          playTablaStroke(tablaCycle[tablaIdx], isPickupFill);
+
+          // Melodic swara every beat for a livelier, more engaging classical flow
+          const noteIdx = beatStep % ragaPhrase.length;
+          playMelodicNote(ragaPhrase[noteIdx]);
+
+          beatStep++;
+        };
+
+        tick();
+        stepTimer = setInterval(tick, 330);
       }
 
       function stopBgm() {
@@ -473,10 +557,11 @@
           bgmBtn.textContent = "Click me for music";
           bgmBtn.classList.remove("active");
         }
-        if (nextNoteTimeout) {
-          clearTimeout(nextNoteTimeout);
-          nextNoteTimeout = null;
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
         }
+        stopTanpuraDrone();
         if (audioCtx && audioCtx.state === "running") {
           audioCtx.suspend();
         }
