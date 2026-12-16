@@ -44,7 +44,8 @@
       padding: 1.5rem;
       color: var(--text-main);
       background-color: var(--bg-base);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       position: relative;
       transition: background-color 0.5s ease, color 0.4s ease;
     }
@@ -192,14 +193,21 @@
       font-family: var(--font-sans);
       font-weight: 600;
       font-size: 0.94rem;
+      text-decoration: none;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease, filter 0.2s ease;
     }
 
     .btn.active {
       background: var(--accent);
       color: var(--bg-base);
       border-color: var(--accent);
+    }
+
+    .btn.world-btn {
+      background: linear-gradient(120deg, var(--accent-soft), rgba(192, 132, 252, 0.16));
+      border-color: var(--accent-border);
+      color: var(--text-main);
     }
 
     .btn:hover {
@@ -212,9 +220,82 @@
       transform: scale(0.96);
     }
 
+    .world-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .world-title {
+      font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: left;
+    }
+
+    .metric-box {
+      margin: 1.25rem auto 2rem;
+      padding: 2rem 1.75rem;
+      border-radius: calc(var(--radius) - 6px);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: 680px;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .metric-value {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .metric-sub {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .bottom-ref {
+      margin-top: 1.5rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .bottom-ref strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     @media (max-width: 520px) {
       h1 {
         white-space: normal;
+      }
+      .card.world-tile {
+        padding: 2.4rem 1.4rem;
       }
     }
 
@@ -227,7 +308,7 @@
 </head>
 <body>
   <div class="scene">
-    <main class="card" id="card" title="Click the card to cycle themes">
+    <main class="card cycle-on-click" id="card" title="Click the card to cycle themes">
       <div class="theme-badge">
         <span class="theme-dot"></span>
         <span>Theme: <strong id="theme-name">Nebula Violet</strong></span>
@@ -239,8 +320,8 @@
       <div class="actions" id="actions">
         <button class="btn" id="theme-btn" type="button">Switch Vibe</button>
         <button class="btn" id="bgm-btn" type="button">Click me for music</button>
+        <a class="btn world-btn" id="world-link" href="orbit.html">Step Into My Orbit</a>
       </div>
-
     </main>
   </div>
 
@@ -304,7 +385,18 @@
         }
       ];
 
+      const STORAGE_KEY = "dileep_cosmos_theme_idx";
       let themeIdx = 0;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) {
+          const parsed = parseInt(saved, 10);
+          if (!Number.isNaN(parsed) && parsed >= 0 && parsed < themes.length) {
+            themeIdx = parsed;
+          }
+        }
+      } catch (_) {}
+
       const themeNameEl = document.getElementById("theme-name");
       const themeBtn = document.getElementById("theme-btn");
       const card = document.getElementById("card");
@@ -329,7 +421,12 @@
         if (themeNameEl) {
           themeNameEl.textContent = t.name;
         }
+        try {
+          localStorage.setItem(STORAGE_KEY, String(idx));
+        } catch (_) {}
       }
+
+      applyTheme(themeIdx);
 
       function cycleTheme() {
         themeIdx = (themeIdx + 1) % themes.length;
@@ -343,9 +440,9 @@
         });
       }
 
-      if (card) {
+      if (card && card.classList.contains("cycle-on-click")) {
         card.addEventListener("click", function (e) {
-          if (!e.target.closest("button")) {
+          if (!e.target.closest("button") && !e.target.closest("a")) {
             cycleTheme();
           }
         });
@@ -362,7 +459,6 @@
       let bgmPlaying = false;
       let beatStep = 0;
 
-      // Expressive Raga Mohanam phrase with lively turnarounds (Sa=C4, Ri2=D4, Ga3=E4, Pa=G4, Da2=A4, Sa'=C5)
       const ragaPhrase = [
         { freq: 261.63, glideFrom: null,   dur: 0.52, accent: 1.0 },
         { freq: 329.63, glideFrom: 293.66, dur: 0.48, accent: 0.85 },
@@ -378,7 +474,6 @@
         { freq: 392.00, glideFrom: 523.25, dur: 0.65, accent: 0.92 }
       ];
 
-      // 8-beat tabla groove with subtle pickup fills
       const tablaCycle = [
         "dha", "ta", "dhin", "dha",
         "dha", "tin", "dhin", "ta"
@@ -540,7 +635,6 @@
           const isPickupFill = beatStep > 0 && beatStep % 16 >= 14;
           playTablaStroke(tablaCycle[tablaIdx], isPickupFill);
 
-          // Melodic swara every beat for a livelier, more engaging classical flow
           const noteIdx = beatStep % ragaPhrase.length;
           playMelodicNote(ragaPhrase[noteIdx]);
 
@@ -602,9 +696,9 @@
 
           const normX = relX / rect.width - 0.5;
           const normY = relY / rect.height - 0.5;
-          const rotateY = (normX * 14).toFixed(2);
-          const rotateX = (-normY * 14).toFixed(2);
-          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.015)`;
+          const rotateY = (normX * 12).toFixed(2);
+          const rotateX = (-normY * 12).toFixed(2);
+          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.012)`;
         } else {
           card.style.setProperty("--spotlight-opacity", "0");
           card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
