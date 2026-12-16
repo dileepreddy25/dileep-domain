@@ -79,29 +79,34 @@
     }
 
     .scene {
-      perspective: 1100px;
       width: 100%;
-      max-width: 940px;
+      max-width: 1320px;
+      min-height: calc(100vh - 3rem);
+      display: flex;
       position: relative;
       z-index: 2;
     }
 
     .card {
       position: relative;
+      width: 100%;
+      min-height: calc(100vh - 3rem);
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       backdrop-filter: blur(26px) saturate(145%);
       -webkit-backdrop-filter: blur(26px) saturate(145%);
       border-radius: var(--radius);
-      padding: 4rem 3rem;
+      padding: 3.5rem 3.5rem;
       text-align: center;
       box-shadow:
         0 25px 65px rgba(2, 4, 12, 0.6),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transform-style: preserve-3d;
-      transition: transform 0.14s ease-out, border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+      transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
       overflow: hidden;
-      min-height: 460px; display: flex; flex-direction: column; justify-content: space-between; cursor: default;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: none !important;
     }
 
     .card::before {
@@ -109,8 +114,8 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(
-        340px circle at var(--card-mx, 50%) var(--card-my, 50%),
-        rgba(224, 231, 255, 0.15),
+        420px circle at var(--card-mx, 50%) var(--card-my, 50%),
+        rgba(224, 231, 255, 0.12),
         transparent 70%
       );
       opacity: var(--spotlight-opacity, 0);
@@ -122,7 +127,6 @@
     .card > * {
       position: relative;
       z-index: 2;
-      transform: translateZ(18px);
     }
 
     .theme-badge {
@@ -138,7 +142,6 @@
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-muted);
-      margin-bottom: 1.1rem;
     }
 
     .theme-dot {
@@ -147,31 +150,6 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
-    }
-
-    .kicker {
-      font-size: 0.92rem;
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      color: var(--accent);
-      margin-bottom: 0.85rem;
-      font-weight: 700;
-    }
-
-    h1 {
-      font-size: var(--h1-size);
-      font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: var(--h1-tracking);
-      white-space: nowrap;
-      margin-bottom: 2.1rem;
-    }
-
-    h1 span {
-      background: linear-gradient(120deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
     }
 
     .actions {
@@ -195,29 +173,16 @@
       font-size: 0.94rem;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease, filter 0.2s ease;
-    }
-
-    .btn.active {
-      background: var(--accent);
-      color: var(--bg-base);
-      border-color: var(--accent);
-    }
-
-    .btn.world-btn {
-      background: linear-gradient(120deg, var(--accent-soft), rgba(192, 132, 252, 0.16));
-      border-color: var(--accent-border);
-      color: var(--text-main);
+      transition: background 0.25s ease, box-shadow 0.25s ease, filter 0.2s ease;
     }
 
     .btn:hover {
-      transform: translateY(-2px);
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
       filter: brightness(1.12);
     }
 
     .btn:active {
-      transform: scale(0.96);
+      filter: brightness(0.95);
     }
 
     .world-header {
@@ -230,7 +195,7 @@
     }
 
     .world-title {
-      font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+      font-size: clamp(1.6rem, 3.4vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.025em;
       background: linear-gradient(120deg, var(--accent), var(--accent-2));
@@ -241,61 +206,61 @@
     }
 
     .metric-box {
-      margin: 1.25rem auto 2rem;
-      padding: 2rem 1.75rem;
+      margin: 2rem auto;
+      padding: 2.75rem 2.25rem;
       border-radius: calc(var(--radius) - 6px);
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      max-width: 680px;
+      max-width: 820px;
     }
 
     .metric-label {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
       color: var(--accent);
       font-weight: 700;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
     }
 
     .metric-value {
-      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
       font-weight: 800;
       line-height: 1.1;
       letter-spacing: -0.03em;
       color: var(--text-main);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.9rem;
     }
 
     .metric-sub {
-      font-size: 0.98rem;
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
       color: var(--text-muted);
       line-height: 1.5;
     }
 
     .bottom-ref {
       margin-top: 1.5rem;
-      padding-top: 1.15rem;
+      padding-top: 1.25rem;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.88rem;
+      font-size: 0.98rem;
       color: var(--text-muted);
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 0.4rem;
+      text-align: center;
     }
 
-    .bottom-ref strong {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    @media (max-width: 520px) {
-      h1 {
-        white-space: normal;
+    @media (max-width: 640px) {
+      body {
+        padding: 0.75rem;
       }
-      .card.world-tile {
-        padding: 2.4rem 1.4rem;
+      .scene, .card {
+        min-height: calc(100vh - 1.5rem);
+      }
+      .card {
+        padding: 2rem 1.35rem;
+      }
+      .metric-box {
+        padding: 1.75rem 1.25rem;
       }
     }
 
@@ -308,10 +273,10 @@
 </head>
 <body>
   <div class="scene">
-    <section class="card world-tile" id="card" aria-label="Galactic Scale View">
+    <section class="card" id="card" aria-label="Galactic Scale View">
       <div>
         <div class="world-header">
-          <div class="theme-badge" style="margin-bottom: 0;">
+          <div class="theme-badge">
             <span class="theme-dot"></span>
             <span>Theme: <strong id="theme-name">Nebula Violet</strong></span>
           </div>
@@ -326,22 +291,16 @@
         <div class="metric-box">
           <p class="metric-label">Sun to Milky Way Center</p>
           <p class="metric-value">~26,000 light-years</p>
-          <p class="metric-sub">
-            Estimated around 24,000–28,000 light-years from the Galactic Center (Sagittarius A*), roughly halfway out in the Milky Way disk.
-          </p>
+          <p class="metric-sub">26,000 years to reach our Galactic Center from the Earth</p>
         </div>
       </div>
 
-      <div class="bottom-ref">
-        <strong>Reference:</strong>
-        <span>Light speed (c ≈ 299,792 km/s or 186,282 mi/s) — even at the universal speed limit, sunlight takes ~26,000 years to reach the Galactic Center.</span>
-      </div>
+      <div class="bottom-ref">Light speed (c ≈ 299,792 km/s)</div>
     </section>
   </div>
 
   <script>
     (function () {
-      // 1. Themes matched to cosmos.jpg colors (Nebula Violet, Golden Stardust, Supernova Rose)
       const themes = [
         {
           name: "Nebula Violet",
@@ -436,27 +395,13 @@
 
       applyTheme(themeIdx);
 
-      function cycleTheme() {
-        themeIdx = (themeIdx + 1) % themes.length;
-        applyTheme(themeIdx);
-      }
-
       if (themeBtn) {
-        themeBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          cycleTheme();
+        themeBtn.addEventListener("click", function () {
+          themeIdx = (themeIdx + 1) % themes.length;
+          applyTheme(themeIdx);
         });
       }
 
-      if (card && card.classList.contains("cycle-on-click")) {
-        card.addEventListener("click", function (e) {
-          if (!e.target.closest("button") && !e.target.closest("a")) {
-            cycleTheme();
-          }
-        });
-      }
-
-      // 3. Cursor spotlight & 3D card tilt
       document.addEventListener("mousemove", function (e) {
         const mxPct = ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%";
         const myPct = ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%";
@@ -472,27 +417,17 @@
           e.clientY <= rect.bottom;
 
         if (insideCard) {
-          const relX = e.clientX - rect.left;
-          const relY = e.clientY - rect.top;
-          card.style.setProperty("--card-mx", relX + "px");
-          card.style.setProperty("--card-my", relY + "px");
+          card.style.setProperty("--card-mx", (e.clientX - rect.left) + "px");
+          card.style.setProperty("--card-my", (e.clientY - rect.top) + "px");
           card.style.setProperty("--spotlight-opacity", "1");
-
-          const normX = relX / rect.width - 0.5;
-          const normY = relY / rect.height - 0.5;
-          const rotateY = (normX * 12).toFixed(2);
-          const rotateX = (-normY * 12).toFixed(2);
-          card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.012)`;
         } else {
           card.style.setProperty("--spotlight-opacity", "0");
-          card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
         }
       });
 
       document.addEventListener("mouseleave", function () {
         if (!card) return;
         card.style.setProperty("--spotlight-opacity", "0");
-        card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
       });
     })();
   </script>
