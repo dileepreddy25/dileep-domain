@@ -1,0 +1,28 @@
+---
+import { tracks } from '../scripts/ambience';
+
+const options = [{ id: 'off', name: 'Off' }, ...tracks];
+---
+
+<button type="button" class="music-btn" data-music popovertarget="music-menu" aria-label="Background music" title="Background music">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"></path>
+    <path class="when-on" d="M15 9a4.2 4.2 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12"></path>
+    <path class="when-off" d="m16 9.5 5 5m0-5-5 5"></path>
+  </svg>
+</button>
+
+<div id="music-menu" class="music-menu" popover data-music-menu role="radiogroup" aria-label="Background music">
+  {
+    options.map(({ id, name }) => (
+      <label>
+        <input type="radio" name="music" value={id} checked={id === 'off'} autocomplete="off" />
+        {name}
+      </label>
+    ))
+  }
+</div>
+
+<script>
+  import '../scripts/music.ts';
+</script>

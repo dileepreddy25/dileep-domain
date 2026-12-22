@@ -1,0 +1,17 @@
+---
+import MusicMenu from './MusicMenu.astro';
+import ThemePicker from './ThemePicker.astro';
+
+interface Props {
+  isHome: boolean;
+}
+---
+
+<header class="relative z-10 mb-3 flex min-h-13 w-full max-w-[1320px] items-center justify-between gap-2 sm:mb-4">
+  {!Astro.props.isHome && <a class="btn" href="/">Back to home</a>}
+  {/* Kept as is when the page changes, so the music menu and theme dots don't reset. */}
+  <div class="ml-auto flex items-center gap-2" transition:persist="controls">
+    <MusicMenu />
+    <ThemePicker />
+  </div>
+</header>

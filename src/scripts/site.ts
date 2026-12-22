@@ -1,7 +1,8 @@
 import { THEME_STORAGE_KEY } from '../data/themes';
+import { onPage } from './on-page';
 
 const root = document.documentElement;
-const card = document.querySelector<HTMLElement>('[data-card]');
+let card: HTMLElement | null = null;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Theme dots
@@ -26,22 +27,32 @@ themeButtons.forEach((button, index) =>
   }),
 );
 
-// "Adding soon" message
-const toast = document.querySelector<HTMLElement>('[data-toast]');
-let toastTimer: number | undefined;
-document.querySelectorAll('[data-coming-soon]').forEach((button) =>
-  button.addEventListener('click', () => {
-    if (!toast) return;
-    toast.textContent = `${button.getAttribute('aria-label')}: adding soon...`;
-    toast.dataset.visible = '';
-    clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => delete toast.dataset.visible, 2500);
-  }),
-);
+// The next page arrives with the default theme, so carry the current one over.
+document.addEventListener('astro:before-swap', ({ newDocument }) => {
+  newDocument.documentElement.dataset.theme = root.dataset.theme;
+});
 
-// Visitor's local weekday
-const day = document.querySelector('[data-day]');
-if (day) day.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+let toastTimer: number | undefined;
+
+onPage(() => {
+  card = document.querySelector<HTMLElement>('[data-card]');
+
+  // Visitor's local weekday
+  const day = document.querySelector('[data-day]');
+  if (day) day.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+
+  // "Adding soon" message
+  const toast = document.querySelector<HTMLElement>('[data-toast]');
+  document.querySelectorAll('[data-coming-soon]').forEach((button) =>
+    button.addEventListener('click', () => {
+      if (!toast) return;
+      toast.textContent = `${button.getAttribute('aria-label')}: adding soon...`;
+      toast.dataset.visible = '';
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => delete toast.dataset.visible, 2500);
+    }),
+  );
+});
 
 // Home card: faint highlight under the cursor, and tilt
 function resetCard() {

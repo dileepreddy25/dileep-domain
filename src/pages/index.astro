@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialButtons from '../components/SocialButtons.astro';
-import ThemePicker from '../components/ThemePicker.astro';
 import { profile } from '../data/profile';
 ---
 
 <BaseLayout title="Dileep Reddy Tenali" description="Welcome to my corner of the web. I'm Dileep Reddy Tenali.">
-  <div class="absolute top-4 right-4 z-10 sm:top-6 sm:right-6"><ThemePicker /></div>
-  <div class="relative w-full max-w-[740px] perspective-[1100px]">
+  {/* The bottom padding balances the top bar, so the card sits in the middle of the screen. */}
+  <div class="relative my-auto w-full max-w-[740px] pb-16 perspective-[1100px]">
     <main class="card px-6 pt-11 pb-6 sm:px-9 sm:pt-14 sm:pb-8" data-card data-tilt>
       <p class="mb-3.5 text-[0.8rem] font-bold tracking-[0.15em] text-accent uppercase sm:text-[0.92rem]">
         Welcome to my corner of the web

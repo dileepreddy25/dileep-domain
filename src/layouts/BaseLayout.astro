@@ -2,6 +2,8 @@
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import TopBar from '../components/TopBar.astro';
 import cosmos from '../assets/cosmos.jpg';
 import { themes, THEME_STORAGE_KEY } from '../data/themes';
 
@@ -28,6 +30,8 @@ const themeIds = themes.map((theme) => theme.id);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    {/* Changes pages without a full reload, so the music keeps playing. */}
+    <ClientRouter />
     {/* Applies the saved theme before first paint, so the page doesn't flash the default colors. */}
     <script is:inline define:vars={{ themeIds, THEME_STORAGE_KEY }}>
       try {
@@ -36,8 +40,8 @@ const themeIds = themes.map((theme) => theme.id);
       } catch {}
     </script>
   </head>
-  <body class="flex min-h-screen items-center justify-center overflow-x-hidden bg-night p-3 font-sans text-main sm:p-6">
-    <div class="pointer-events-none fixed inset-0 -z-0" aria-hidden="true">
+  <body class="flex min-h-screen flex-col items-center overflow-x-hidden bg-night p-3 font-sans text-main sm:p-6">
+    <div class="pointer-events-none fixed inset-0 -z-0" aria-hidden="true" transition:persist="background">
       <Image
         src={cosmos}
         alt=""
@@ -53,6 +57,7 @@ const themeIds = themes.map((theme) => theme.id);
       <canvas class="absolute inset-0 h-full w-full" data-stars></canvas>
       <div class="cosmos-vignette absolute inset-0"></div>
     </div>
+    <TopBar isHome={canonical.pathname === '/'} />
     <slot />
     <script>
       import '../scripts/site.ts';
