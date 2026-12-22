@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-night: var(--bg-base);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-border);
+  --color-main: #f8fafc;
+  --color-muted: #cbd5e1;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --radius-card: var(--radius);
+}
+
+:root {
+  --bg-base: #050711;
+  --cosmos-tint: rgba(6, 9, 20, 0.28);
+  --cosmos-opacity: 0.96;
+  --cosmos-filter: contrast(1.05) saturate(1.12);
+  --accent: #93c5fd;
+  --accent-2: #c084fc;
+  --accent-soft: rgba(147, 197, 253, 0.14);
+  --accent-border: rgba(147, 197, 253, 0.42);
+  --card-bg: rgba(10, 14, 28, 0.52);
+  --radius: 28px;
+}
+
+:root[data-theme='stardust'] {
+  --bg-base: #120c08;
+  --cosmos-tint: rgba(24, 15, 10, 0.34);
+  --cosmos-opacity: 0.95;
+  --cosmos-filter: contrast(1.06) saturate(1.18) sepia(0.14);
+  --accent: #fcd34d;
+  --accent-2: #fb923c;
+  --accent-soft: rgba(252, 211, 77, 0.15);
+  --accent-border: rgba(252, 211, 77, 0.45);
+  --card-bg: rgba(24, 16, 12, 0.56);
+}
+
+:root[data-theme='supernova'] {
+  --bg-base: #120718;
+  --cosmos-tint: rgba(22, 8, 30, 0.32);
+  --cosmos-filter: contrast(1.06) saturate(1.2);
+  --accent: #f0abfc;
+  --accent-2: #fb7185;
+  --accent-soft: rgba(240, 171, 252, 0.15);
+  --accent-border: rgba(240, 171, 252, 0.45);
+  --card-bg: rgba(24, 10, 32, 0.58);
+}
+
+@layer components {
+  .cosmos-vignette {
+    background-image: radial-gradient(circle at center, transparent 42%, rgba(4, 6, 15, 0.62) 100%);
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1px solid rgba(226, 232, 240, 0.16);
+    border-radius: var(--radius);
+    backdrop-filter: blur(var(--card-blur, 16px)) saturate(140%);
+    box-shadow:
+      0 25px 65px rgba(2, 4, 12, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition:
+      transform 0.14s ease-out,
+      background 0.4s ease;
+  }
+
+  /* Soft light that follows the cursor inside the card. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      200px circle at var(--card-mx, 50%) var(--card-my, 50%),
+      rgba(224, 231, 255, 0.05),
+      transparent 70%
+    );
+    opacity: var(--spotlight, 0);
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .card > * {
+    position: relative;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.78rem 1.35rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.94rem;
+    cursor: pointer;
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.25s ease,
+      filter 0.2s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    filter: brightness(1.12);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .btn-featured {
+    background: linear-gradient(120deg, var(--accent-soft), rgba(192, 132, 252, 0.16));
+    color: var(--color-main);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      transform 0.18s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .icon-btn svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .icon-btn:hover {
+    transform: translateY(-2px);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .theme-dot {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .theme-dot span {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 999px;
+    opacity: 0.65;
+    transition: opacity 0.2s ease;
+  }
+
+  .theme-dot:hover span,
+  .theme-dot[aria-pressed='true'] span {
+    opacity: 1;
+  }
+
+  .theme-dot[aria-pressed='true'] span {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .icon-btn:focus-visible,
+  .theme-dot:focus-visible,
+  [role='tabpanel']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Section menu: one bordered list, with a thin line between items. */
+  .tab-list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    color: var(--color-muted);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .tab + .tab {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .tab svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.6;
+    transition: transform 0.2s ease;
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .tab:hover {
+    color: var(--color-main);
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .tab:hover svg {
+    transform: translateX(3px);
+  }
+
+  .tab[aria-selected='true'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .toast {
+    min-height: 1.5rem;
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .toast[data-visible] {
+    opacity: 1;
+  }
+
+  .panel {
+    padding: 1.25rem;
+    text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: calc(var(--radius) - 6px);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .panel-title {
+    margin-bottom: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .text-gradient {
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

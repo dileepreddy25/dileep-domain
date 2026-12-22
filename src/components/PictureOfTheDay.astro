@@ -1,0 +1,13 @@
+<section class="panel" data-apod>
+  <h2 class="panel-title">NASA's Astronomy Picture of the Day</h2>
+  <a class="block" href="https://science.nasa.gov/apod/" target="_blank" rel="noopener" data-apod-link>
+    <img class="aspect-2/1 w-full rounded-lg bg-black/25 object-cover" alt="" hidden data-apod-image />
+    <h3 class="mt-4 font-semibold hover:text-accent" data-apod-title>Loading…</h3>
+  </a>
+  <p class="mt-1 line-clamp-3 text-sm text-muted" data-apod-text></p>
+  <p class="mt-2 text-xs text-muted" data-apod-credit></p>
+</section>
+
+<script>
+  import '../scripts/picture-of-the-day.ts';
+</script>

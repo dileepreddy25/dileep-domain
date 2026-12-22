@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import cosmos from '../assets/cosmos.jpg';
+import { themes, THEME_STORAGE_KEY } from '../data/themes';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site);
+const themeIds = themes.map((theme) => theme.id);
+---
+
+<!doctype html>
+<html lang="en" data-theme={themeIds[0]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    {/* Applies the saved theme before first paint, so the page doesn't flash the default colors. */}
+    <script is:inline define:vars={{ themeIds, THEME_STORAGE_KEY }}>
+      try {
+        const saved = themeIds[Number(localStorage.getItem(THEME_STORAGE_KEY))];
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center overflow-x-hidden bg-night p-3 font-sans text-main sm:p-6">
+    <div class="pointer-events-none fixed inset-0 -z-0" aria-hidden="true">
+      <Image
+        src={cosmos}
+        alt=""
+        widths={[640, 960, 1344]}
+        sizes="max(100vw, 178vh)"
+        decoding="sync"
+        quality={80}
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full object-cover opacity-(--cosmos-opacity) filter-(--cosmos-filter)"
+      />
+      <div class="absolute inset-0 bg-(--cosmos-tint)"></div>
+      <canvas class="absolute inset-0 h-full w-full" data-stars></canvas>
+      <div class="cosmos-vignette absolute inset-0"></div>
+    </div>
+    <slot />
+    <script>
+      import '../scripts/site.ts';
+      import '../scripts/stars.ts';
+    </script>
+  </body>
+</html>

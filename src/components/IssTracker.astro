@@ -1,0 +1,52 @@
+---
+import { geoEquirectangular, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import type { Topology } from 'topojson-specification';
+import land from 'world-atlas/land-110m.json';
+
+// The map is drawn at build time: 1 unit = 1 degree, so the browser can plot longitude and latitude directly.
+const projection = geoEquirectangular()
+  .scale(180 / Math.PI)
+  .translate([180, 90]);
+const topology = land as unknown as Topology;
+const landPath = geoPath(projection).digits(1)(feature(topology, topology.objects.land));
+const stats = [
+  ['Position', 'position'],
+  ['Altitude', 'altitude'],
+  ['Speed', 'speed'],
+  ['Lighting', 'light'],
+];
+---
+
+<section class="panel" data-iss>
+  <h2 class="panel-title">International Space Station</h2>
+  <svg
+    class="w-full rounded-lg bg-black/25"
+    viewBox="0 0 360 180"
+    role="img"
+    aria-label="World map showing where the International Space Station is"
+  >
+    <path d={landPath} class="fill-accent/25 stroke-accent/50" stroke-width="0.4"></path>
+    <g data-iss-marker visibility="hidden">
+      <circle r="8" class="fill-accent/25"></circle>
+      <circle r="3" class="fill-white stroke-accent" stroke-width="1.2"></circle>
+    </g>
+  </svg>
+  <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+    {
+      stats.map(([label, key]) => (
+        <div>
+          <dt class="text-muted">{label}</dt>
+          <dd class="font-semibold tabular-nums" data-iss-value={key}>
+            …
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="mt-3 text-sm text-muted" role="status" data-iss-status></p>
+</section>
+
+<script>
+  import '../scripts/iss.ts';
+</script>

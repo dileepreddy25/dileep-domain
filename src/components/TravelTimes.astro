@@ -1,0 +1,48 @@
+---
+const DISTANCE_LIGHT_YEARS = 26_000;
+const LIGHT_KM_PER_HOUR = 299_792.458 * 3600;
+
+const travelers = [
+  { name: 'Light', kmPerHour: LIGHT_KM_PER_HOUR, speed: 'approx. 300,000 km/s' },
+  { name: 'The fastest spacecraft', detail: 'Parker Solar Probe', kmPerHour: 690_000 },
+  { name: 'The fastest jet', detail: 'SR-71 Blackbird', kmPerHour: 3_530 },
+  { name: 'A car', kmPerHour: 120 },
+];
+
+/** Two significant digits, because the distance itself is only known roughly. */
+function travelTime(kmPerHour: number) {
+  const years = (DISTANCE_LIGHT_YEARS * LIGHT_KM_PER_HOUR) / kmPerHour;
+  return years.toLocaleString('en-US', {
+    maximumSignificantDigits: 2,
+    ...(years >= 1e6 && { notation: 'compact', compactDisplay: 'long' }),
+  });
+}
+---
+
+<table class="w-full text-left">
+  <caption class="sr-only">Time to reach the center of the Milky Way at different speeds</caption>
+  <thead class="text-sm text-muted">
+    <tr>
+      <th class="pb-3 font-medium" scope="col">If we traveled as fast as</th>
+      <th class="pb-3 text-right font-medium" scope="col">Travel time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      travelers.map(({ name, detail, kmPerHour, speed }) => (
+        <tr class="border-t border-white/10">
+          <th class="py-3 pr-4 font-semibold" scope="row">
+            {name}
+            <span class="block text-sm font-normal text-muted">
+              {[detail, speed ?? `${kmPerHour.toLocaleString('en-US')} km/h`].filter(Boolean).join(' · ')}
+            </span>
+          </th>
+          <td class="py-3 text-right whitespace-nowrap text-base font-bold text-accent tabular-nums sm:text-xl">
+            {travelTime(kmPerHour)} years
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+<p class="mt-4 text-sm text-muted">For comparison, the universe is about 13.8 billion years old.</p>

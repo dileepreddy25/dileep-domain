@@ -1,0 +1,20 @@
+---
+import { themes } from '../data/themes';
+---
+
+<div class="flex items-center gap-1" role="group" aria-label="Color theme">
+  {
+    themes.map(({ id, name, swatch }, index) => (
+      <button
+        type="button"
+        class="theme-dot"
+        data-theme-option={id}
+        aria-label={name}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+        title={name}
+      >
+        <span style={`background: ${swatch}`} />
+      </button>
+    ))
+  }
+</div>

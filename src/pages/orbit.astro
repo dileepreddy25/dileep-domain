@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IssTracker from '../components/IssTracker.astro';
+import PictureOfTheDay from '../components/PictureOfTheDay.astro';
+import ThemePicker from '../components/ThemePicker.astro';
+import TravelTimes from '../components/TravelTimes.astro';
+
+// To add a section: add it here, then add a matching panel below.
+const sections = [
+  { id: 'journey', name: 'Journey to the Center' },
+  { id: 'now', name: 'Now in Space' },
+];
+---
+
+<BaseLayout
+  title="Into My Orbit — Dileep Reddy Tenali"
+  description="How far it is to the center of the Milky Way, where the space station is now, and NASA's picture of the day."
+>
+  <main
+    class="card min-h-[calc(100vh-1.5rem)] w-full max-w-[1320px] px-5 py-8 [--card-blur:26px] sm:min-h-[calc(100vh-3rem)] sm:p-12"
+  >
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <a class="btn" href="/">Back to home</a>
+      <ThemePicker />
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-[15.5rem_minmax(0,1fr)] md:gap-8">
+      <div class="text-left">
+        <h1 class="text-gradient mb-5 text-3xl font-extrabold tracking-tight">Into My Orbit</h1>
+        <div class="tab-list" role="tablist" aria-label="Orbit sections" aria-orientation="vertical" data-tabs>
+          {
+            sections.map(({ id, name }, index) => (
+              <button
+                class="tab"
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-controls={id}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? 0 : -1}
+              >
+                {name}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div>
+        <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0">
+          <div class="panel px-5 py-8 text-center sm:px-9 sm:py-10">
+            <h2 class="mb-3 text-sm font-bold tracking-[0.14em] text-accent uppercase">From the Sun to the Center of the Milky Way</h2>
+            <p class="mb-4 text-[clamp(1.65rem,5.5vw,4rem)] leading-[1.1] font-extrabold tracking-tight whitespace-nowrap">
+              ~26,000 light-years
+            </p>
+            <p class="mx-auto max-w-[36rem] text-[clamp(1.05rem,1.8vw,1.25rem)] text-balance text-muted">
+              It would take 26,000 years to get there from Earth, even if we traveled at the speed of light (approx.
+              300,000&nbsp;km/s).
+            </p>
+          </div>
+          <div class="panel mt-5 sm:px-9 sm:py-6"><TravelTimes /></div>
+        </section>
+
+        <section id="now" role="tabpanel" aria-labelledby="tab-now" tabindex="0" hidden>
+          <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <IssTracker />
+            <PictureOfTheDay />
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/tabs.ts';
+</script>
