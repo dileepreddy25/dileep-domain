@@ -1,0 +1,80 @@
+---
+import { planets } from '../data/planets';
+import { orbitSize, planetAt } from '../scripts/orbits';
+
+const count = planets.length;
+---
+
+<div class="panel px-4 py-6 sm:px-7 sm:py-8" data-solar-system>
+  <h2 class="text-center text-sm font-bold tracking-[0.14em] text-accent uppercase">My Solar System</h2>
+  <p class="mt-2 text-center text-balance text-muted">What my world revolves around. The closer the planet, the more of my time it gets.</p>
+
+  {/* The planets move, so the buttons below are the main controls for keyboards and screen readers. */}
+  <div class="relative mt-5 h-80 sm:h-96" data-system aria-hidden="true">
+    <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+      {
+        planets.map((_, index) => (
+          <ellipse
+            class="orbit"
+            cx="50"
+            cy="50"
+            {...orbitSize(index, count)}
+            vector-effect="non-scaling-stroke"
+            data-orbit
+            data-selected={index === 0 ? '' : undefined}
+          />
+        ))
+      }
+    </svg>
+    <div class="sun">Dileep</div>
+    {
+      planets.map(({ name, size, colors, ringed }, index) => {
+        const { x, y } = planetAt(index, count, 0);
+        return (
+          <button
+            type="button"
+            tabindex="-1"
+            class="planet-btn"
+            style={`left: ${x}%; top: ${y}%`}
+            data-planet
+            data-selected={index === 0 ? '' : undefined}
+          >
+            <span
+              class="planet-ball"
+              style={`width: ${size}px; height: ${size}px; background: radial-gradient(circle at 32% 28%, ${colors[0]}, ${colors[1]} 75%)`}
+              data-ringed={ringed ? '' : undefined}
+            />
+            <span class="planet-name max-sm:hidden">{name}</span>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <div class="mt-5 flex flex-wrap justify-center gap-2" role="group" aria-label="Planets">
+    {
+      planets.map(({ name, colors }, index) => (
+        <button type="button" class="chip" data-chip aria-pressed={index === 0 ? 'true' : 'false'}>
+          <span class="size-2.5 rounded-full" style={`background: linear-gradient(135deg, ${colors[0]}, ${colors[1]})`} />
+          {name}
+        </button>
+      ))
+    }
+  </div>
+
+  {/* All entries share one grid cell, so the panel keeps its height when the planet changes. */}
+  <div class="mx-auto mt-5 grid max-w-[36rem] text-center" aria-live="polite">
+    {
+      planets.map(({ name, text }, index) => (
+        <div class:list={['col-start-1 row-start-1', { invisible: index !== 0 }]} data-entry>
+          <h3 class="text-2xl font-extrabold tracking-tight">{name}</h3>
+          <p class="mt-2 text-balance text-muted">{text}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import '../scripts/solar-system.ts';
+</script>

@@ -2,12 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IssTracker from '../components/IssTracker.astro';
 import MilkyWayMap from '../components/MilkyWayMap.astro';
+import MissionLog from '../components/MissionLog.astro';
 import OrbitLine from '../components/OrbitLine.astro';
 import PictureOfTheDay from '../components/PictureOfTheDay.astro';
+import SolarSystem from '../components/SolarSystem.astro';
 import TravelTimes from '../components/TravelTimes.astro';
 
 // To add a section: add it here, then add a matching panel below.
 const sections = [
+  { id: 'log', name: 'Mission Log' },
+  { id: 'system', name: 'My Solar System' },
   { id: 'journey', name: 'Journey to the Center' },
   { id: 'now', name: 'Now in Space' },
 ];
@@ -47,7 +51,15 @@ const sections = [
       </div>
 
       <div>
-        <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0">
+        <section id="log" role="tabpanel" aria-labelledby="tab-log" tabindex="0">
+          <MissionLog />
+        </section>
+
+        <section id="system" role="tabpanel" aria-labelledby="tab-system" tabindex="0" hidden>
+          <SolarSystem />
+        </section>
+
+        <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0" hidden>
           <div class="panel @container px-5 py-8 text-center sm:px-9 sm:py-10">
             <h2 class="mb-3 text-sm font-bold tracking-[0.14em] text-accent uppercase">From the Sun to the Center of the Milky Way</h2>
             <p class="mb-4 text-[min(10cqi,4rem)] leading-[1.1] font-extrabold tracking-tight whitespace-nowrap">

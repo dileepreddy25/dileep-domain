@@ -1,0 +1,71 @@
+---
+import { missions } from '../data/missions';
+import { pathBetween, pointAt, stopAt } from '../scripts/flight-path';
+
+const last = missions.length - 1;
+const stops = missions.map((mission, index) => {
+  const position = stopAt(index, missions.length);
+  return { ...mission, position, ...pointAt(position) };
+});
+const now = stops[last].position;
+---
+
+<div class="panel px-4 py-6 sm:px-7 sm:py-8" data-mission-log>
+  <h2 class="text-center text-sm font-bold tracking-[0.14em] text-accent uppercase">Mission Log</h2>
+  <p class="mt-2 text-center text-muted">My flight path so far. Pick a stop to see what happened there.</p>
+
+  <div class="relative mt-4 h-60 sm:h-72" data-flight>
+    <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d={pathBetween(0, now)} stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      <path
+        d={pathBetween(now, 1)}
+        stroke="rgba(255, 255, 255, 0.5)"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-dasharray="0.1 7"
+        vector-effect="non-scaling-stroke"></path>
+    </svg>
+
+    <div class="rocket" data-rocket aria-hidden="true">
+      <svg viewBox="0 0 32 20">
+        <path d="M8 10 1 6.5 3.5 10 1 13.5z" fill="var(--accent-2)"></path>
+        <path d="M12 5 7 1.5 8.5 7zM12 15l-5 3.5L8.5 13z" fill="var(--accent)"></path>
+        <path d="M8 6c8-3 16-2 23 4-7 6-15 7-23 4z" fill="#f8fafc"></path>
+        <circle cx="20" cy="10" r="2.3" fill="var(--bg-base)"></circle>
+      </svg>
+    </div>
+
+    {
+      stops.map(({ year, title, position, x, y }, index) => (
+        <button
+          type="button"
+          class="stop"
+          style={`left: ${x}%; top: ${y}%`}
+          data-stop={position}
+          aria-pressed={index === last ? 'true' : 'false'}
+          aria-label={`${index === last ? 'Now' : year}: ${title}`}
+        >
+          <span class="stop-dot" />
+          <span class="stop-year">{index === last ? 'Now' : year}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {/* All entries share one grid cell, so the panel keeps its height when the stop changes. */}
+  <div class="mx-auto mt-4 grid max-w-[36rem] text-center" aria-live="polite">
+    {
+      stops.map(({ year, title, text }, index) => (
+        <div class:list={['col-start-1 row-start-1', { invisible: index !== last }]} data-entry>
+          <p class="text-sm font-bold text-accent">{year}</p>
+          <h3 class="mt-1 text-2xl font-extrabold tracking-tight">{title}</h3>
+          <p class="mt-2 text-balance text-muted">{text}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import '../scripts/mission-log.ts';
+</script>
