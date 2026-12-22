@@ -386,6 +386,18 @@
   }
 
   /* Mission Log */
+  .axes {
+    position: absolute;
+    inset: 0 0 -1rem;
+    border: solid rgba(255, 255, 255, 0.2);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: 6px;
+    color: var(--color-muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    opacity: 0.85;
+  }
+
   .stop {
     position: absolute;
     display: grid;
@@ -420,6 +432,19 @@
     color: var(--color-muted);
     font-weight: 600;
     font-size: 0.85rem;
+  }
+
+  /* The first stop sits on the Growth line, so its label goes beside the line instead of across it. */
+  .stop:first-of-type .stop-year {
+    left: calc(50% + 0.6rem);
+    white-space: nowrap;
+  }
+
+  /* Stops are closer together on very small phones. */
+  @media (width < 375px) {
+    .stop {
+      width: 2.1rem;
+    }
   }
 
   .stop[aria-pressed='true'] .stop-year {

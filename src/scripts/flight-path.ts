@@ -1,10 +1,10 @@
 /** The curve of the Mission Log's flight path. Used to draw it and to fly the rocket along it. */
 
-/** Where the last stop sits along the path. The rest is the dotted part: what comes next. */
-const NOW = 0.86;
+/** Where the last stop sits along the path. The rest is the dotted part: all the time still ahead. */
+const NOW = 0.62;
 
 /** Position along the path, from 0 (start) to 1 (end), as percentages of the drawing's width and height. */
-export const pointAt = (t: number) => ({ x: 7 + 91 * t, y: 80 - 68 * t ** 1.7 });
+export const pointAt = (t: number) => ({ x: 98 * t, y: 82 - 74 * t ** 1.7 });
 
 /** Positions of all stops, given each one's distance from the stop before. The first distance isn't used. */
 export function stopPositions(gaps: number[]) {

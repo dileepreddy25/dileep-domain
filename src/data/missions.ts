@@ -20,7 +20,7 @@ export const missions: Mission[] = [
     year: '2020',
     gap: 2,
     title: "Stage One: Bachelor's",
-    text: 'Graduated the year the whole planet trained as astronauts: stuck indoors, far from everyone, and running low on supplies.',
+    text: 'Graduated in 2020, when lockdown had everyone living like astronauts: stuck inside, far from family, and seeing people only on video calls.',
   },
   {
     year: '2024',
