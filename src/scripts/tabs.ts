@@ -2,6 +2,18 @@
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tabs] [role="tab"]')];
 const sectionId = (tab: HTMLButtonElement) => tab.getAttribute('aria-controls') ?? '';
 
+const orbitLine = document.querySelector<HTMLElement>('[data-orbit-line]');
+
+/** Lines the planet up with the middle of the selected menu item. */
+function movePlanet() {
+  const selected = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+  if (!selected || !orbitLine) return;
+  const item = selected.getBoundingClientRect();
+  const column = orbitLine.parentElement!.getBoundingClientRect();
+  orbitLine.style.setProperty('--planet-y', `${item.top - column.top + item.height / 2}px`);
+  orbitLine.dataset.ready = '';
+}
+
 function select(tab: HTMLButtonElement) {
   for (const other of tabs) {
     const selected = other === tab;
@@ -9,6 +21,7 @@ function select(tab: HTMLButtonElement) {
     other.tabIndex = selected ? 0 : -1;
     document.getElementById(sectionId(other))?.toggleAttribute('hidden', !selected);
   }
+  movePlanet();
 }
 
 function selectFromUrl() {
@@ -36,5 +49,9 @@ tabs.forEach((tab, index) => {
 
 selectFromUrl();
 addEventListener('hashchange', selectFromUrl);
+
+// The menu can change size after the font loads or the window is resized.
+const menu = document.querySelector('[data-tabs]');
+if (menu) new ResizeObserver(movePlanet).observe(menu);
 
 export {}; // Makes this file a module, so its variables stay private.

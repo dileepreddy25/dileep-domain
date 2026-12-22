@@ -48,6 +48,12 @@
   --card-bg: rgba(24, 10, 32, 0.58);
 }
 
+/* Thin divider that fades out at both ends. */
+@utility fade-line-bottom {
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.24) 20% 80%, transparent) bottom / 100% 1px
+    no-repeat;
+}
+
 @layer components {
   .cosmos-vignette {
     background-image: radial-gradient(circle at center, transparent 42%, rgba(4, 6, 15, 0.62) 100%);

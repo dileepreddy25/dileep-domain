@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IssTracker from '../components/IssTracker.astro';
+import MilkyWayMap from '../components/MilkyWayMap.astro';
+import OrbitLine from '../components/OrbitLine.astro';
 import PictureOfTheDay from '../components/PictureOfTheDay.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import TravelTimes from '../components/TravelTimes.astro';
@@ -13,20 +15,21 @@ const sections = [
 ---
 
 <BaseLayout
-  title="Into My Orbit — Dileep Reddy Tenali"
+  title="My Orbit — Dileep Reddy Tenali"
   description="How far it is to the center of the Milky Way, where the space station is now, and NASA's picture of the day."
 >
   <main
     class="card min-h-[calc(100vh-1.5rem)] w-full max-w-[1320px] px-5 py-8 [--card-blur:26px] sm:min-h-[calc(100vh-3rem)] sm:p-12"
   >
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-7 flex flex-wrap items-center justify-between gap-3 fade-line-bottom pb-6">
       <a class="btn" href="/">Back to home</a>
       <ThemePicker />
     </div>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-[15.5rem_minmax(0,1fr)] md:gap-8">
-      <div class="text-left">
-        <h1 class="text-gradient mb-5 text-3xl font-extrabold tracking-tight">Into My Orbit</h1>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-7">
+      <div class="relative text-left md:pr-7">
+        <OrbitLine />
+        <h1 class="text-gradient mb-5 text-3xl font-extrabold tracking-tight">My Orbit</h1>
         <div class="tab-list" role="tablist" aria-label="Orbit sections" aria-orientation="vertical" data-tabs>
           {
             sections.map(({ id, name }, index) => (
@@ -51,9 +54,9 @@ const sections = [
 
       <div>
         <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0">
-          <div class="panel px-5 py-8 text-center sm:px-9 sm:py-10">
+          <div class="panel @container px-5 py-8 text-center sm:px-9 sm:py-10">
             <h2 class="mb-3 text-sm font-bold tracking-[0.14em] text-accent uppercase">From the Sun to the Center of the Milky Way</h2>
-            <p class="mb-4 text-[clamp(1.65rem,5.5vw,4rem)] leading-[1.1] font-extrabold tracking-tight whitespace-nowrap">
+            <p class="mb-4 text-[min(10cqi,4rem)] leading-[1.1] font-extrabold tracking-tight whitespace-nowrap">
               ~26,000 light-years
             </p>
             <p class="mx-auto max-w-[36rem] text-[clamp(1.05rem,1.8vw,1.25rem)] text-balance text-muted">
@@ -61,7 +64,10 @@ const sections = [
               300,000&nbsp;km/s).
             </p>
           </div>
-          <div class="panel mt-5 sm:px-9 sm:py-6"><TravelTimes /></div>
+          <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <MilkyWayMap />
+            <div class="panel sm:px-7 sm:py-6"><TravelTimes /></div>
+          </div>
         </section>
 
         <section id="now" role="tabpanel" aria-labelledby="tab-now" tabindex="0" hidden>
