@@ -1,4 +1,4 @@
-/** Background music menu. Music is off until the visitor picks a track, and pauses when the tab is hidden. */
+/** Background music menu. Music is off until the visitor opens the menu, and pauses when the tab is hidden. */
 import { createAmbience, tracks } from './ambience';
 
 const STORAGE_KEY = 'dileep_cosmos_music';
@@ -11,6 +11,7 @@ const menu = document.querySelector<HTMLElement>('[data-music-menu]');
 const options = [...document.querySelectorAll<HTMLInputElement>('[data-music-menu] input')];
 
 let choice = OFF;
+let lastTrack = tracks[0].id; // What the button plays when the music is off.
 let context: AudioContext | undefined;
 let volume: GainNode;
 let playing: (ReturnType<typeof createAmbience> & { id: string }) | undefined;
@@ -80,20 +81,33 @@ function update() {
 }
 
 if (button && menu) {
-  for (const option of options) {
-    option.addEventListener('change', () => {
-      choice = option.value;
-      try {
-        localStorage.setItem(STORAGE_KEY, choice);
-      } catch {
-        // Storage can be blocked; the menu still works on this page.
-      }
-      update();
-    });
+  const choose = (id: string) => {
+    choice = id;
+    if (id !== OFF) lastTrack = id;
+    try {
+      localStorage.setItem(STORAGE_KEY, choice);
+    } catch {
+      // Storage can be blocked; the menu still works on this page.
+    }
+    update();
+  };
+  for (const option of options) option.addEventListener('change', () => choose(option.value));
+
+  // Glows briefly for visitors who haven't used the menu yet.
+  try {
+    button.toggleAttribute('data-new', localStorage.getItem(STORAGE_KEY) === null);
+  } catch {
+    // Storage can be blocked; there's just no glow.
   }
+  const stopGlow = () => button.removeAttribute('data-new');
+  button.addEventListener('animationend', stopGlow);
+  button.addEventListener('click', stopGlow);
 
   // Opens under the button, but never past the edge of the screen.
-  menu.addEventListener('beforetoggle', () => {
+  // Opening it while the music is off also starts the music; closing it changes nothing.
+  menu.addEventListener('beforetoggle', (event) => {
+    if (event.newState !== 'open') return;
+    if (choice === OFF) choose(lastTrack);
     const { right, bottom } = button.getBoundingClientRect();
     const width = parseFloat(getComputedStyle(menu).width);
     menu.style.left = `${Math.max(12, right - width)}px`;

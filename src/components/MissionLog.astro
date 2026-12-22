@@ -1,12 +1,14 @@
 ---
 import { missions } from '../data/missions';
-import { pathBetween, pointAt, stopAt } from '../scripts/flight-path';
+import { pathBetween, pointAt, stopPositions } from '../scripts/flight-path';
 
 const last = missions.length - 1;
-const stops = missions.map((mission, index) => {
-  const position = stopAt(index, missions.length);
-  return { ...mission, position, ...pointAt(position) };
-});
+const positions = stopPositions(missions.map(({ gap = 1 }) => gap));
+const stops = missions.map((mission, index) => ({
+  ...mission,
+  position: positions[index],
+  ...pointAt(positions[index]),
+}));
 const now = stops[last].position;
 ---
 

@@ -6,7 +6,12 @@ const NOW = 0.86;
 /** Position along the path, from 0 (start) to 1 (end), as percentages of the drawing's width and height. */
 export const pointAt = (t: number) => ({ x: 7 + 91 * t, y: 80 - 68 * t ** 1.7 });
 
-export const stopAt = (index: number, count: number) => (count > 1 ? (index / (count - 1)) * NOW : NOW);
+/** Positions of all stops, given each one's distance from the stop before. The first distance isn't used. */
+export function stopPositions(gaps: number[]) {
+  const distances = gaps.map((_, index) => gaps.slice(1, index + 1).reduce((sum, gap) => sum + gap, 0));
+  const total = distances[distances.length - 1] || 1;
+  return distances.map((distance) => (distance / total) * NOW);
+}
 
 /** SVG path between two positions, for a 100 x 100 drawing. */
 export function pathBetween(from: number, to: number) {
