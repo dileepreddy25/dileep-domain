@@ -599,30 +599,29 @@
   }
 
   /* Cosmic Time */
-  .time-stage {
-    position: relative;
-    justify-self: center;
-    width: min(15rem, 100%);
-    aspect-ratio: 1;
+  .time-canvas {
+    display: block;
+    width: 100%;
+    height: 15rem;
+    margin-block: 0.25rem;
+    cursor: ew-resize;
+    /* Sideways drags zoom; up and down still scrolls the page. */
+    touch-action: pan-y;
   }
 
   /* On computers, the size follows the screen, so the whole section fits without scrolling. */
   @media (width >= 64rem) {
-    .time-stage {
-      width: clamp(11rem, 100svh - 28.5rem, 20rem);
+    .time-canvas {
+      height: clamp(10rem, 100svh - 30.5rem, 21rem);
     }
   }
 
-  .time-label {
-    position: absolute;
-    translate: -50% 0;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--bg-base) 85%, transparent);
-    font-weight: 600;
-    font-size: 0.75rem;
-    white-space: nowrap;
-    transition: opacity 0.25s ease;
+  .time-slider {
+    width: 100%;
+    min-width: 0;
+    height: 1.75rem;
+    accent-color: var(--accent);
+    cursor: pointer;
   }
 
   /* Your Age in Space */
