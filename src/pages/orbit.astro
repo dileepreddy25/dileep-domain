@@ -22,7 +22,7 @@ const sections = [
   description="How far it is to the center of the Milky Way, where the space station is now, and NASA's picture of the day."
 >
   <main
-    class="card w-full max-w-[1320px] flex-1 px-5 py-8 [--card-blur:26px] sm:p-12"
+    class="card w-full max-w-[1320px] flex-1 px-5 py-8 [--card-blur:26px] sm:p-12 sm:short:p-8"
   >
     <div class="grid grid-cols-1 gap-6 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-7">
       <div class="relative text-left md:pr-7">
@@ -61,19 +61,26 @@ const sections = [
         </section>
 
         <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0" hidden>
-          <div class="panel @container px-5 py-8 text-center sm:px-9 sm:py-10">
-            <h2 class="mb-3 text-sm font-bold tracking-[0.14em] text-accent uppercase">From the Sun to the Center of the Milky Way</h2>
-            <p class="mb-4 text-[min(10cqi,4rem)] leading-[1.1] font-extrabold tracking-tight whitespace-nowrap">
-              ~26,000 light-years
-            </p>
-            <p class="mx-auto max-w-[36rem] text-[clamp(1.05rem,1.8vw,1.25rem)] text-balance text-muted">
-              It would take 26,000 years to get there from Earth, even if we traveled at the speed of light (approx.
-              300,000&nbsp;km/s).
-            </p>
+          {/* Kept short, so the map below is in view as soon as the page opens. */}
+          <div class="panel @container py-4 text-center sm:px-7">
+            <div class="grid items-center gap-x-8 gap-y-2 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:text-left">
+              <div>
+                <h2 class="text-xs font-bold tracking-[0.1em] text-balance text-accent uppercase">
+                  From the Sun to the Center of the Milky Way
+                </h2>
+                <p class="mt-1 text-[min(10cqi,2.25rem)] leading-[1.15] font-extrabold tracking-tight whitespace-nowrap">
+                  ~26,000 light-years
+                </p>
+              </div>
+              <p class="text-sm text-balance text-muted sm:text-base">
+                It would take 26,000 years to get there from Earth, even if we traveled at the speed of light (approx.
+                300,000&nbsp;km/s).
+              </p>
+            </div>
           </div>
-          <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
             <MilkyWayMap />
-            <div class="panel sm:px-7 sm:py-6"><TravelTimes /></div>
+            <div class="panel flex flex-col justify-center sm:px-7"><TravelTimes /></div>
           </div>
         </section>
 

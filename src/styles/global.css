@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Laptop screens with little height left under the browser's toolbars. */
+@custom-variant short (@media (height < 800px));
+
 @theme inline {
   --color-night: var(--bg-base);
   --color-accent: var(--accent);
@@ -471,13 +474,13 @@
     left: 50%;
     display: grid;
     place-items: center;
-    width: clamp(2.9rem, 7vw, 4.2rem);
+    width: min(17cqh, 16cqw, 4.2rem);
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 999px;
     color: var(--bg-base);
     font-weight: 800;
-    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-size: min(5.5cqh, 5.5cqw, 1.3rem);
     background: radial-gradient(circle at 35% 30%, #fff, var(--accent) 45%, var(--accent-2));
     box-shadow:
       0 0 28px var(--accent-border),
