@@ -1,0 +1,40 @@
+---
+import { GAME_SECONDS } from '../scripts/pipeline-game';
+---
+
+<div data-pipeline>
+  <p class="text-center text-balance text-muted">Data is falling to Earth, and so are the bugs. Save the pipeline!</p>
+
+  <div class="mx-auto mt-3 max-w-[40rem]">
+    <div class="mb-2 flex justify-between text-sm font-semibold text-muted tabular-nums">
+      <span>Score <span class="text-main" data-pipeline-score>0</span></span>
+      <span>Time <span class="text-main" data-pipeline-time>{GAME_SECONDS}</span></span>
+      <span>Best <span class="text-main" data-pipeline-best>0</span></span>
+    </div>
+
+    {/* On computers, the height follows the screen, so the whole game fits without scrolling. */}
+    <div
+      class="relative h-96 overflow-hidden rounded-2xl border border-white/15 bg-night/50 lg:h-[clamp(15rem,100svh-23.25rem,29rem)] lg:short:h-[clamp(15rem,100svh-21.25rem,29rem)]"
+    >
+      <canvas
+        class="game-canvas h-full w-full"
+        tabindex="-1"
+        role="img"
+        aria-label="Game area. Steer the ship with the left and right arrow keys, your mouse or your finger."></canvas>
+      <div class="game-overlay" data-pipeline-overlay>
+        <div aria-live="polite">
+          <h3 class="text-2xl font-extrabold tracking-tight" data-pipeline-title>Ready, pilot?</h3>
+          <p class="mx-auto mt-2 max-w-[26rem] text-balance text-muted" data-pipeline-text>
+            Catch the blue data packets (+10) and gold stars (+30). Dodge the red bugs (−20). Move with your mouse, finger or
+            arrow keys. You have {GAME_SECONDS} seconds.
+          </p>
+        </div>
+        <button type="button" class="btn mt-5" data-pipeline-button>Start</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/pipeline-rescue.ts';
+</script>

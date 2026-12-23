@@ -1,0 +1,25 @@
+---
+import PipelineRescue from './PipelineRescue.astro';
+import SpaceAge from './SpaceAge.astro';
+
+const activities = ['Pipeline Rescue', 'Your Age in Space'];
+---
+
+<div class="panel px-4 py-5 sm:px-7">
+  <h2 class="sr-only">Space Playground</h2>
+  <div class="mb-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Pick an activity">
+    {
+      activities.map((name, index) => (
+        <button type="button" class="chip" data-activity-button aria-pressed={index === 0 ? 'true' : 'false'}>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div data-activity><PipelineRescue /></div>
+  <div data-activity hidden><SpaceAge /></div>
+</div>
+
+<script>
+  import '../scripts/playground.ts';
+</script>
