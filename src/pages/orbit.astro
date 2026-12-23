@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CosmicTime from '../components/CosmicTime.astro';
 import IssTracker from '../components/IssTracker.astro';
 import MilkyWayMap from '../components/MilkyWayMap.astro';
 import MissionLog from '../components/MissionLog.astro';
@@ -16,6 +17,7 @@ const sections = [
   { id: 'journey', name: 'Journey to the Center' },
   { id: 'now', name: 'Now in Space' },
   { id: 'play', name: 'Space Playground' },
+  { id: 'time', name: 'Kalpa · Cosmic Time' },
 ];
 ---
 
@@ -95,6 +97,10 @@ const sections = [
 
         <section id="play" role="tabpanel" aria-labelledby="tab-play" tabindex="0" hidden>
           <Playground />
+        </section>
+
+        <section id="time" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden>
+          <CosmicTime />
         </section>
       </div>
     </div>
