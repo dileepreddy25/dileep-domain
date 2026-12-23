@@ -1,4 +1,5 @@
 import { onPage } from './on-page';
+import { placeAt } from './places';
 
 const ENDPOINT = 'https://api.wheretheiss.at/v1/satellites/25544';
 const REFRESH_MS = 5000; // The API allows about one request per second.
@@ -15,6 +16,7 @@ onPage(() => {
   const panel = document.querySelector('[data-iss]');
   const marker = panel?.querySelector('[data-iss-marker]');
   const status = panel?.querySelector('[data-iss-status]');
+  const place = panel?.querySelector('[data-iss-place]');
 
   function show(key: string, value: string) {
     const el = panel?.querySelector(`[data-iss-value="${key}"]`);
@@ -30,6 +32,9 @@ onPage(() => {
       const response = await fetch(ENDPOINT, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const iss: IssPosition = await response.json();
+      // Wait for the name, so the text and the dot always change together.
+      const below = await placeAt(iss.latitude, iss.longitude).catch(() => undefined);
+      if (place) place.textContent = below ?? 'Earth';
       marker?.setAttribute('transform', `translate(${iss.longitude + 180} ${90 - iss.latitude})`);
       marker?.setAttribute('visibility', 'visible');
       show('position', `${degrees(iss.latitude, 'N', 'S')}, ${degrees(iss.longitude, 'E', 'W')}`);

@@ -25,12 +25,19 @@ import { GAME_SECONDS } from '../scripts/pipeline-game';
         <div aria-live="polite">
           <h3 class="text-2xl font-extrabold tracking-tight" data-pipeline-title>Ready, pilot?</h3>
           <p class="mx-auto mt-2 max-w-[26rem] text-balance text-muted" data-pipeline-text>
-            Catch the blue data packets (+10) and gold stars (+30). Dodge the red bugs (−20). Move with your mouse, finger or
-            arrow keys. You have {GAME_SECONDS} seconds.
+            Catch the blue data packets (+10) and gold stars (+30). Dodge the red bugs (−20). Catches in a row
+            score double, then triple. Move with your mouse, finger or arrow keys. You have {GAME_SECONDS} seconds.
           </p>
         </div>
         <button type="button" class="btn mt-5" data-pipeline-button>Start</button>
       </div>
+      <button type="button" class="sound-btn" data-pipeline-sound aria-pressed="true" aria-label="Game sounds" title="Game sounds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"></path>
+          <path class="sound-on" d="M15 9a4.2 4.2 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12"></path>
+          <path class="sound-off" d="m16 9.5 5 5m0-5-5 5"></path>
+        </svg>
+      </button>
     </div>
   </div>
 </div>

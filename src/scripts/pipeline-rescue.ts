@@ -1,8 +1,11 @@
 /** Pipeline Rescue: draws the game and connects it to the mouse, finger and keyboard. The rules are in pipeline-game.ts. */
+import { sounds, wakeSounds } from './game-sounds';
 import { onPage } from './on-page';
-import { createGame, POINTS, rankFor, type Game, type Item, type Steering } from './pipeline-game';
+import { createGame, multiplierFor, rankFor, type Game, type Item, type Steering } from './pipeline-game';
 
 const BEST_KEY = 'dileep_cosmos_pipeline_best';
+const SOUND_KEY = 'dileep_cosmos_game_sound';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The same in every theme, so packets, stars and bugs never look alike.
 const COLORS = { packet: '#7dd3fc', gold: '#fcd34d', bug: '#fb7185' };
 const DIRECTIONS: Record<string, number> = { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 };
@@ -10,6 +13,14 @@ const DIRECTIONS: Record<string, number> = { ArrowLeft: -1, a: -1, ArrowRight: 1
 const rocketBody = new Path2D('M8 6c8-3 16-2 23 4-7 6-15 7-23 4z');
 const rocketFins = new Path2D('M12 5 7 1.5 8.5 7zM12 15l-5 3.5L8.5 13z');
 const rocketFlame = new Path2D('M8 10 1 6.5 3.5 10 1 13.5z');
+
+function readSound() {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 function readBest() {
   try {
@@ -40,7 +51,19 @@ onPage(() => {
   let steering: Steering = { direction: 0 };
   const keys = new Set<string>();
   let popups: { x: number; y: number; label: string; color: string; age: number }[] = [];
+  let sparks: { x: number; y: number; vx: number; vy: number; color: string; age: number }[] = [];
+  let soundOn = readSound();
   let hitAge = 1; // Seconds since the last bug, for the red flash.
+
+  /** A small burst where something was caught. */
+  function burst(x: number, y: number, color: string, count: number) {
+    if (reducedMotion.matches) return;
+    for (let index = 0; index < count; index++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 50 + Math.random() * 130;
+      sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, color, age: 0 });
+    }
+  }
 
   const showBest = () => (bestLabel.textContent = String(best));
 
@@ -125,7 +148,22 @@ onPage(() => {
     context!.fill(rocketBody);
     context!.restore();
 
+    for (const { x, y, color, age } of sparks) {
+      context!.globalAlpha = 1 - age / 0.5;
+      context!.fillStyle = color;
+      context!.beginPath();
+      context!.arc(x, y, 2.4 * (1 - age), 0, Math.PI * 2);
+      context!.fill();
+    }
+    context!.globalAlpha = 1;
+
     context!.textAlign = 'center';
+    const multiplier = multiplierFor(game.streak);
+    if (multiplier > 1) {
+      context!.font = `800 18px ${theme.getPropertyValue('--font-sans') || 'sans-serif'}`;
+      context!.fillStyle = multiplier === 3 ? COLORS.gold : COLORS.packet;
+      context!.fillText(`Streak ×${multiplier}`, width / 2, 28);
+    }
     context!.font = `700 16px ${theme.getPropertyValue('--font-sans') || 'sans-serif'}`;
     for (const { x, y, label, color, age } of popups) {
       context!.globalAlpha = 1 - age / 0.8;
@@ -151,6 +189,7 @@ onPage(() => {
   }
 
   function finish(score: number) {
+    if (soundOn) sounds.finish();
     const rank = rankFor(score);
     const isBest = score > best;
     if (isBest) {
@@ -176,8 +215,9 @@ onPage(() => {
     if (keys.size) steering = { direction: [...keys].reduce((sum, key) => sum + DIRECTIONS[key], 0) };
     else if (steering.target === undefined) steering.direction = 0;
 
-    for (const { kind, x, y } of game.step(seconds, steering, width, height)) {
-      const points = POINTS[kind];
+    for (const { kind, x, y, points } of game.step(seconds, steering, width, height)) {
+      burst(x * width, y * height, COLORS[kind], kind === 'gold' ? 18 : 10);
+      if (soundOn) sounds[kind](game.streak);
       popups.push({
         x: x * width,
         y: y * height,
@@ -190,6 +230,12 @@ onPage(() => {
     hitAge += seconds;
     for (const popup of popups) popup.age += seconds;
     popups = popups.filter(({ age }) => age < 0.8);
+    for (const spark of sparks) {
+      spark.x += spark.vx * seconds;
+      spark.y += spark.vy * seconds;
+      spark.age += seconds;
+    }
+    sparks = sparks.filter(({ age }) => age < 0.5);
 
     scoreLabel.textContent = String(game.score);
     timeLabel.textContent = String(Math.ceil(game.timeLeft));
@@ -201,6 +247,7 @@ onPage(() => {
     if (!game) {
       game = createGame();
       popups = [];
+      sparks = [];
       hitAge = 1;
       steering = { direction: 0 };
     }
@@ -216,7 +263,23 @@ onPage(() => {
     if (running) showOverlay('Paused', 'The data is waiting for you.', 'Keep going');
   }
 
-  button.addEventListener('click', play);
+  button.addEventListener('click', () => {
+    wakeSounds();
+    play();
+  });
+
+  const soundButton = find('sound');
+  const showSound = () => soundButton.setAttribute('aria-pressed', String(soundOn));
+  soundButton.addEventListener('click', () => {
+    soundOn = !soundOn;
+    showSound();
+    try {
+      localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    } catch {
+      // Storage can be blocked; the choice lasts for this visit.
+    }
+  });
+  showSound();
 
   const steerTo = ({ clientX }: PointerEvent) => {
     const { left } = canvas.getBoundingClientRect();

@@ -8,7 +8,7 @@ const POINTER_SPEED = 1.8;
 // Generous for data and strict for bugs, so close calls go the player's way.
 const REACH_PX = { packet: 42, gold: 42, bug: 24 };
 
-export const POINTS = { packet: 10, gold: 30, bug: -20 };
+const POINTS = { packet: 10, gold: 30, bug: -20 };
 export type Kind = keyof typeof POINTS;
 
 export interface Item {
@@ -24,12 +24,15 @@ export interface Steering {
   direction: number;
 }
 
+/** Catches in a row, without hitting a bug, multiply the points. */
+export const multiplierFor = (streak: number) => (streak >= 10 ? 3 : streak >= 5 ? 2 : 1);
+
 /** Highest first. */
 const RANKS = [
-  { from: 420, name: 'On-Call Hero', text: 'Zero incidents. The dashboards are weeping with joy.' },
-  { from: 300, name: 'Senior Pipeline Pilot', text: 'Smooth delivery. Someone might even read the documentation you wrote.' },
-  { from: 180, name: 'Data Engineer', text: 'Most of the data arrived. We call that "eventually consistent".' },
-  { from: 80, name: 'Junior Engineer', text: 'A few rows went missing. Nobody has noticed yet.' },
+  { from: 1000, name: 'On-Call Hero', text: 'Zero incidents. The dashboards are weeping with joy.' },
+  { from: 650, name: 'Senior Pipeline Pilot', text: 'Smooth delivery. Someone might even read the documentation you wrote.' },
+  { from: 350, name: 'Data Engineer', text: 'Most of the data arrived. We call that "eventually consistent".' },
+  { from: 120, name: 'Junior Engineer', text: 'A few rows went missing. Nobody has noticed yet.' },
   { from: 0, name: 'Intern', text: 'You found the bugs! With your face, but still.' },
 ];
 
@@ -45,9 +48,10 @@ export function createGame() {
     shipY: SHIP_Y,
     items,
     score: 0,
+    streak: 0,
     timeLeft: GAME_SECONDS,
 
-    /** Moves everything forward and returns what the ship touched. */
+    /** Moves everything forward and returns what the ship touched, with the points for each. */
     step(seconds: number, steering: Steering, width: number, height: number) {
       game.timeLeft = Math.max(0, game.timeLeft - seconds);
       const progress = 1 - game.timeLeft / GAME_SECONDS;
@@ -74,15 +78,17 @@ export function createGame() {
         items.push({ kind, x, y: -0.06, speed: 0.36 + 0.36 * progress });
       }
 
-      const touched: Item[] = [];
+      const touched: (Item & { points: number })[] = [];
       for (let index = items.length - 1; index >= 0; index--) {
         const item = items[index];
         item.y += item.speed * seconds;
         const distance = Math.hypot((item.x - game.shipX) * width, (item.y - SHIP_Y) * height);
         const hit = distance < REACH_PX[item.kind];
         if (hit) {
-          touched.push(item);
-          game.score = Math.max(0, game.score + POINTS[item.kind]);
+          game.streak = item.kind === 'bug' ? 0 : game.streak + 1;
+          const points = POINTS[item.kind] * (item.kind === 'bug' ? 1 : multiplierFor(game.streak));
+          game.score = Math.max(0, game.score + points);
+          touched.push({ ...item, points });
         }
         if (hit || item.y > 1.05) items.splice(index, 1);
       }

@@ -459,6 +459,31 @@
     outline-offset: -2px;
   }
 
+  .path-ahead {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.8s ease;
+  }
+
+  .stop {
+    transition: opacity 0.4s ease;
+  }
+
+  /* First flight: the path appears behind the rocket, and stops light up as it reaches them. */
+  [data-first-flight] [data-flown] {
+    clip-path: inset(-10px calc(100% - var(--flown)) -10px -10px);
+  }
+
+  [data-first-flight] .path-ahead {
+    opacity: 0;
+  }
+
+  .stop[data-ahead] {
+    opacity: 0.25;
+  }
+
   .rocket {
     position: absolute;
     top: 0;
@@ -603,6 +628,18 @@
     background: rgba(255, 255, 255, 0.04);
   }
 
+  /* Warp-speed jump: the home page fades while the stars stretch. */
+  [data-warping] :is(header, [data-card]) {
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      scale 0.38s ease;
+  }
+
+  [data-warping] [data-card] {
+    scale: 1.1;
+  }
+
   /* Pipeline Rescue */
   .game-canvas {
     display: block;
@@ -613,6 +650,37 @@
   .game-canvas[data-playing] {
     touch-action: none;
     cursor: ew-resize;
+  }
+
+  .sound-btn {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+
+  .sound-btn:hover {
+    color: var(--color-main);
+  }
+
+  .sound-btn:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+
+  .sound-btn svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .sound-btn[aria-pressed='true'] .sound-off,
+  .sound-btn[aria-pressed='false'] .sound-on {
+    display: none;
   }
 
   .game-overlay {
