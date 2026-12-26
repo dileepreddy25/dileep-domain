@@ -314,10 +314,38 @@
   .tab-list {
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* One card per section: a header strip with an icon and a large title, with its pages smaller and indented below. */
+  .tab-section {
     overflow: hidden;
+    padding-bottom: 0.25rem;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .tab-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-main);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+
+  .tab-section-title svg {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--accent);
   }
 
   .tab {
@@ -325,10 +353,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.9rem 1rem;
+    width: 100%;
+    padding: 0.5rem 1rem 0.5rem 2.9rem;
     color: var(--color-muted);
-    font-weight: 600;
-    font-size: 0.95rem;
+    font-weight: 500;
+    font-size: 0.92rem;
     text-align: left;
     cursor: pointer;
     transition:
@@ -336,8 +365,15 @@
       background 0.2s ease;
   }
 
-  .tab + .tab {
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  /* Tighter on short laptop screens, so the menu fits without scrolling. */
+  @media (width >= 48rem) and (height < 700px) {
+    .tab-list {
+      gap: 0.6rem;
+    }
+
+    .tab {
+      padding-block: 0.4rem;
+    }
   }
 
   .tab svg {
@@ -624,34 +660,20 @@
     cursor: pointer;
   }
 
-  /* Your Age in Space */
-  .date-input {
-    display: block;
-    min-width: 11rem;
-    height: 3rem;
-    margin-top: 0.35rem;
-    padding: 0 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--color-main);
-    color-scheme: dark;
-    font-size: 1rem;
+  /* Jump on Other Worlds */
+  .jump-world {
+    padding: 0.35rem 0.15rem;
+    border-radius: 10px;
+    line-height: 1.25;
+    cursor: pointer;
   }
 
-  .date-input:focus-visible {
+  .jump-world:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .jump-world:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .age-card {
-    display: grid;
-    justify-items: center;
-    gap: 0.3rem;
-    padding: 0.9rem 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
   }
 
   /* Warp-speed jump: the home page fades while the stars stretch. */
@@ -666,13 +688,13 @@
     scale: 1.1;
   }
 
-  /* Pipeline Rescue */
+  /* Games */
   .game-canvas {
     display: block;
     outline: none;
   }
 
-  /* While playing, a finger steers the ship instead of scrolling the page. */
+  /* While playing, a finger steers instead of scrolling the page. */
   .game-canvas[data-playing] {
     touch-action: none;
     cursor: ew-resize;

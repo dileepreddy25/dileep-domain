@@ -1,8 +1,9 @@
 ---
 import PipelineRescue from './PipelineRescue.astro';
-import SpaceAge from './SpaceAge.astro';
+import RocketLanding from './RocketLanding.astro';
+import SpaceJump from './SpaceJump.astro';
 
-const activities = ['Pipeline Rescue', 'Your Age in Space'];
+const activities = ['Pipeline Rescue', 'Land the Rocket', 'Jump on Other Worlds'];
 ---
 
 <div class="panel px-4 py-5 sm:px-7">
@@ -17,7 +18,8 @@ const activities = ['Pipeline Rescue', 'Your Age in Space'];
     }
   </div>
   <div data-activity><PipelineRescue /></div>
-  <div data-activity hidden><SpaceAge /></div>
+  <div data-activity hidden><RocketLanding /></div>
+  <div data-activity hidden><SpaceJump /></div>
 </div>
 
 <script>

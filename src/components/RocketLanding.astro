@@ -1,0 +1,41 @@
+---
+import SoundButton from './SoundButton.astro';
+---
+
+<div data-lander>
+  <p class="text-center text-balance text-muted">Three worlds, one rocket. Touch down softly on the glowing pad.</p>
+
+  <div class="mx-auto mt-3 max-w-[40rem]">
+    <div class="mb-2 flex justify-between text-sm font-semibold text-muted tabular-nums">
+      <span>Speed <span class="text-main" data-lander-speed>0</span></span>
+      <span>Fuel <span class="text-main" data-lander-fuel>100%</span></span>
+      <span>Score <span class="text-main" data-lander-score>0</span></span>
+    </div>
+
+    {/* The same size as Pipeline Rescue, so switching games doesn't move the page. */}
+    <div
+      class="relative h-96 overflow-hidden rounded-2xl border border-white/15 bg-night/50 lg:h-[clamp(15rem,100svh-23.25rem,29rem)] lg:short:h-[clamp(15rem,100svh-21.25rem,29rem)]"
+    >
+      <canvas
+        class="game-canvas h-full w-full select-none"
+        tabindex="-1"
+        role="img"
+        aria-label="Game area. Hold the up arrow or space bar to fire the engine. Steer with the left and right arrow keys."></canvas>
+      <div class="game-overlay" data-lander-overlay>
+        <div aria-live="polite">
+          <h3 class="text-2xl font-extrabold tracking-tight" data-lander-title>Ready for landing?</h3>
+          <p class="mx-auto mt-2 max-w-[27rem] text-balance text-muted" data-lander-text>
+            Press and hold to fire the engine and slow down. The rocket glides toward your mouse or finger. On a
+            keyboard, use ↑ or space for the engine, and ← → to steer.
+          </p>
+        </div>
+        <button type="button" class="btn mt-5" data-lander-button>Fly to the Moon</button>
+      </div>
+      <SoundButton />
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/rocket-landing.ts';
+</script>

@@ -1,0 +1,37 @@
+---
+import { jumpWorlds } from '../data/jumps';
+
+const meters = (height: number) => (height < 1 ? `${Math.round(height * 100)} cm` : `${height.toFixed(1)} m`);
+---
+
+<div class="text-center" data-jump>
+  <p class="text-balance text-muted">Same legs, same jump, five worlds. How high would you go?</p>
+
+  <div class="mx-auto mt-3 max-w-[40rem]">
+    {/* To scale: heights, astronauts and the time in the air are all real. */}
+    <div
+      class="relative h-80 overflow-hidden rounded-t-2xl border border-b-0 border-white/15 bg-night/50 lg:h-[clamp(11rem,100svh-28.25rem,25rem)] lg:short:h-[clamp(11rem,100svh-26.25rem,25rem)]"
+    >
+      <canvas class="block h-full w-full" aria-hidden="true"></canvas>
+      <button type="button" class="btn absolute top-3 left-3 short:py-2" data-jump-all>Everybody jump!</button>
+    </div>
+    <div class="grid grid-cols-5 rounded-b-2xl border border-t-0 border-white/15 bg-night/50 p-1" role="group" aria-label="Jump on one world">
+      {
+        jumpWorlds.map(({ name, height, seconds }) => (
+          <button type="button" class="jump-world" data-jump-world aria-label={`Jump on ${name}: ${meters(height)} high, ${seconds.toFixed(1)} seconds in the air`}>
+            <span class="block text-sm font-semibold">{name}</span>
+            <span class="block text-sm font-bold text-accent">{meters(height)}</span>
+            <span class="block text-xs text-muted">{seconds.toFixed(1)} s</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <p class="mt-3 flex min-h-12 items-center justify-center text-balance text-muted sm:min-h-6 short:mt-2" aria-live="polite" data-jump-text>
+    Press the button, or pick one world.
+  </p>
+</div>
+
+<script>
+  import '../scripts/space-jump.ts';
+</script>

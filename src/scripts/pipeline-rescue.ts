@@ -1,10 +1,9 @@
 /** Pipeline Rescue: draws the game and connects it to the mouse, finger and keyboard. The rules are in pipeline-game.ts. */
-import { sounds, wakeSounds } from './game-sounds';
+import { isSoundOn, sounds, wakeSounds } from './game-sounds';
 import { onPage } from './on-page';
 import { createGame, multiplierFor, rankFor, type Game, type Item, type Steering } from './pipeline-game';
 
 const BEST_KEY = 'dileep_cosmos_pipeline_best';
-const SOUND_KEY = 'dileep_cosmos_game_sound';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 // The same in every theme, so packets, stars and bugs never look alike.
 const COLORS = { packet: '#7dd3fc', gold: '#fcd34d', bug: '#fb7185' };
@@ -13,14 +12,6 @@ const DIRECTIONS: Record<string, number> = { ArrowLeft: -1, a: -1, ArrowRight: 1
 const rocketBody = new Path2D('M8 6c8-3 16-2 23 4-7 6-15 7-23 4z');
 const rocketFins = new Path2D('M12 5 7 1.5 8.5 7zM12 15l-5 3.5L8.5 13z');
 const rocketFlame = new Path2D('M8 10 1 6.5 3.5 10 1 13.5z');
-
-function readSound() {
-  try {
-    return localStorage.getItem(SOUND_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
 
 function readBest() {
   try {
@@ -52,7 +43,6 @@ onPage(() => {
   const keys = new Set<string>();
   let popups: { x: number; y: number; label: string; color: string; age: number }[] = [];
   let sparks: { x: number; y: number; vx: number; vy: number; color: string; age: number }[] = [];
-  let soundOn = readSound();
   let hitAge = 1; // Seconds since the last bug, for the red flash.
 
   /** A small burst where something was caught. */
@@ -189,7 +179,7 @@ onPage(() => {
   }
 
   function finish(score: number) {
-    if (soundOn) sounds.finish();
+    if (isSoundOn()) sounds.finish();
     const rank = rankFor(score);
     const isBest = score > best;
     if (isBest) {
@@ -217,7 +207,7 @@ onPage(() => {
 
     for (const { kind, x, y, points } of game.step(seconds, steering, width, height)) {
       burst(x * width, y * height, COLORS[kind], kind === 'gold' ? 18 : 10);
-      if (soundOn) sounds[kind](game.streak);
+      if (isSoundOn()) sounds[kind](game.streak);
       popups.push({
         x: x * width,
         y: y * height,
@@ -267,19 +257,6 @@ onPage(() => {
     wakeSounds();
     play();
   });
-
-  const soundButton = find('sound');
-  const showSound = () => soundButton.setAttribute('aria-pressed', String(soundOn));
-  soundButton.addEventListener('click', () => {
-    soundOn = !soundOn;
-    showSound();
-    try {
-      localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
-    } catch {
-      // Storage can be blocked; the choice lasts for this visit.
-    }
-  });
-  showSound();
 
   const steerTo = ({ clientX }: PointerEvent) => {
     const { left } = canvas.getBoundingClientRect();
