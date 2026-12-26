@@ -50,34 +50,35 @@ const menu = [
     <div class="grid grid-cols-1 gap-6 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-7">
       <div class="relative text-left md:pr-7">
         <OrbitLine />
-        {/* Indented to line up with the menu text: the menu's 1px border plus its 1rem padding. */}
-        <h1 class="text-gradient mb-5 ml-[calc(1rem+1px)] text-3xl font-extrabold tracking-tight">My Orbit</h1>
+        {/* Indented to line up with the menu text: the menu's 1rem padding. */}
+        <h1 class="text-gradient mb-5 ml-4 text-3xl font-extrabold tracking-tight">My Orbit</h1>
         <div class="tab-list" role="tablist" aria-label="Orbit sections" aria-orientation="vertical" data-tabs>
           {
             menu.map(({ title, icon, items }) => (
               <div class="tab-section" role="presentation">
                 <p class="tab-section-title" role="presentation">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d={icon} stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                  <span class="tab-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d={icon} stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
                   {title}
                 </p>
-                {items.map(({ id, name }) => (
-                  <button
-                    class="tab"
-                    type="button"
-                    role="tab"
-                    id={`tab-${id}`}
-                    aria-controls={id}
-                    aria-selected={id === 'log' ? 'true' : 'false'}
-                    tabindex={id === 'log' ? 0 : -1}
-                  >
-                    {name}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                      <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                ))}
+                <div class="tab-pages" role="presentation">
+                  {items.map(({ id, name }) => (
+                    <button
+                      class="tab"
+                      type="button"
+                      role="tab"
+                      id={`tab-${id}`}
+                      aria-controls={id}
+                      aria-selected={id === 'log' ? 'true' : 'false'}
+                      tabindex={id === 'log' ? 0 : -1}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
               </div>
             ))
           }

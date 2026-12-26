@@ -310,54 +310,72 @@
     outline-offset: 3px;
   }
 
-  /* Section menu: one bordered list, with a thin line between items. */
+  /* Section menu: each heading has an icon badge, and its pages hang from a line below the badge. */
   .tab-list {
+    --badge: 2.15rem;
+    --badge-gap: 0.7rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  /* One card per section: a header strip with an icon and a large title, with its pages smaller and indented below. */
-  .tab-section {
-    overflow: hidden;
-    padding-bottom: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.03);
+    gap: 1.4rem;
+    padding-left: 1rem;
   }
 
   .tab-section-title {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.25rem;
-    padding: 0.55rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.08);
+    gap: var(--badge-gap);
     color: var(--color-main);
-    font-weight: 700;
-    font-size: 1.08rem;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
     text-align: left;
+    white-space: nowrap;
   }
 
-  .tab-section-title svg {
+  .tab-badge {
+    display: grid;
     flex: none;
-    width: 1.3rem;
-    height: 1.3rem;
+    place-items: center;
+    width: var(--badge);
+    height: var(--badge);
+    border: 1px solid var(--accent-border);
+    border-radius: 11px;
+    background: var(--accent-soft);
     color: var(--accent);
+    transition:
+      color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .tab-badge svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* The section you are in: its badge is filled. */
+  .tab-section:has([aria-selected='true']) .tab-badge {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)) border-box;
+    color: var(--bg-base);
+    box-shadow: 0 0 18px var(--accent-soft);
+  }
+
+  /* The line starts under the middle of the badge. */
+  .tab-pages {
+    margin: 0.4rem 0 0 calc(var(--badge) / 2 - 1px);
+    padding-left: calc(var(--badge) / 2 + var(--badge-gap) - 0.75rem);
+    border-left: 2px solid rgba(255, 255, 255, 0.14);
   }
 
   .tab {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    position: relative;
+    display: block;
     width: 100%;
-    padding: 0.5rem 1rem 0.5rem 2.9rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 9px;
     color: var(--color-muted);
     font-weight: 500;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     text-align: left;
     cursor: pointer;
     transition:
@@ -365,41 +383,45 @@
       background 0.2s ease;
   }
 
+  /* Lights up the part of the line beside the selected page. */
+  .tab[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.3rem;
+    left: calc(0.75rem - var(--badge) / 2 - var(--badge-gap) - 2px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
   /* Tighter on short laptop screens, so the menu fits without scrolling. */
   @media (width >= 48rem) and (height < 700px) {
     .tab-list {
-      gap: 0.6rem;
-    }
-
-    .tab {
-      padding-block: 0.4rem;
+      gap: 1.1rem;
     }
   }
 
-  .tab svg {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    opacity: 0.6;
-    transition: transform 0.2s ease;
+  /* Larger touch targets on phones. */
+  @media (width < 48rem) {
+    .tab {
+      padding-block: 0.6rem;
+    }
   }
 
   .tab:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: -3px;
+    outline-offset: -2px;
   }
 
   .tab:hover {
     color: var(--color-main);
-    background: rgba(255, 255, 255, 0.07);
-  }
-
-  .tab:hover svg {
-    transform: translateX(3px);
+    background: rgba(255, 255, 255, 0.06);
   }
 
   .tab[aria-selected='true'] {
     color: var(--accent);
+    font-weight: 600;
     background: var(--accent-soft);
   }
 
