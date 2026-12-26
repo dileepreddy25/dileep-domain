@@ -37,6 +37,26 @@ function choose(tab: HTMLButtonElement) {
   history.replaceState(history.state, '', `#${sectionId(tab)}`);
 }
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** A link from one section to another. From the galaxy map, the view first flies into the center. */
+async function follow(link: HTMLElement, tab: HTMLButtonElement) {
+  const galaxy = document.querySelector<HTMLElement>('[data-galaxy]');
+  if ('dive' in link.dataset && galaxy && !reducedMotion.matches) {
+    const flight = galaxy.animate([{}, { transform: 'scale(7)', opacity: 0 }], { duration: 750, easing: 'ease-in', fill: 'forwards' });
+    await flight.finished.catch(() => {});
+    flight.cancel();
+    if (!tab.isConnected) return; // Another page was opened in the meantime.
+  }
+  choose(tab);
+  const section = document.getElementById(sectionId(tab));
+  if (!section) return;
+  section.dataset.arrived = '';
+  section.focus({ preventScroll: true });
+  if (matchMedia('(width < 48rem)').matches) section.scrollIntoView();
+  if (!reducedMotion.matches) section.animate([{ opacity: 0, transform: 'scale(0.94)' }, {}], { duration: 450, easing: 'ease-out' });
+}
+
 // The menu can change size after the font loads or the window is resized.
 const menuSize = new ResizeObserver(movePlanet);
 
@@ -44,7 +64,12 @@ onPage(() => {
   tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tabs] [role="tab"]')];
   orbitLine = document.querySelector<HTMLElement>('[data-orbit-line]');
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => choose(tab));
+    tab.addEventListener('click', () => {
+      choose(tab);
+      delete document.getElementById(sectionId(tab))?.dataset.arrived;
+      // On phones the menu fills the screen, so go down to the page that was picked.
+      if (matchMedia('(width < 48rem)').matches) document.getElementById(sectionId(tab))?.scrollIntoView();
+    });
     tab.addEventListener('keydown', (event) => {
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
       if (!step) return;
@@ -54,6 +79,14 @@ onPage(() => {
       next.focus();
     });
   });
+  for (const link of document.querySelectorAll<HTMLElement>('[data-go-to]')) {
+    link.addEventListener('click', (event) => {
+      const tab = tabs.find((candidate) => sectionId(candidate) === link.dataset.goTo);
+      if (!tab) return;
+      event.preventDefault();
+      follow(link, tab);
+    });
+  }
   selectFromUrl();
 
   menuSize.disconnect();

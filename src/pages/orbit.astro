@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BlackHole from '../components/BlackHole.astro';
+import CaptainsLibrary from '../components/CaptainsLibrary.astro';
 import CosmicTime from '../components/CosmicTime.astro';
 import IssTracker from '../components/IssTracker.astro';
+import LiveSky from '../components/LiveSky.astro';
 import MilkyWayMap from '../components/MilkyWayMap.astro';
+import MissionControl from '../components/MissionControl.astro';
 import MissionLog from '../components/MissionLog.astro';
 import OrbitLine from '../components/OrbitLine.astro';
 import PictureOfTheDay from '../components/PictureOfTheDay.astro';
@@ -19,6 +23,8 @@ const menu = [
     items: [
       { id: 'log', name: 'My Mission Log' },
       { id: 'system', name: 'My Solar System' },
+      { id: 'control', name: 'Mission Control' },
+      { id: 'library', name: "Captain's Library" },
     ],
   },
   {
@@ -27,8 +33,10 @@ const menu = [
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z',
     items: [
       { id: 'journey', name: 'Journey to the Center' },
+      { id: 'black-hole', name: 'Black Hole' },
       { id: 'time', name: 'Cosmic Time' },
       { id: 'now', name: 'Now in Space' },
+      { id: 'sky', name: 'Live Sky' },
     ],
   },
   {
@@ -94,9 +102,17 @@ const menu = [
           <SolarSystem />
         </section>
 
+        <section id="control" role="tabpanel" aria-labelledby="tab-control" tabindex="0" hidden>
+          <MissionControl />
+        </section>
+
+        <section id="library" role="tabpanel" aria-labelledby="tab-library" tabindex="0" hidden>
+          <CaptainsLibrary />
+        </section>
+
         <section id="journey" role="tabpanel" aria-labelledby="tab-journey" tabindex="0" hidden>
           {/* Kept short, so the map below is in view as soon as the page opens. */}
-          <div class="panel @container py-4 text-center sm:px-7">
+          <div class="panel @container py-4 tiny:py-2.5 text-center sm:px-7">
             <div class="grid items-center gap-x-8 gap-y-2 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:text-left">
               <div>
                 <h2 class="text-xs font-bold tracking-[0.1em] text-balance text-accent uppercase">
@@ -112,10 +128,14 @@ const menu = [
               </p>
             </div>
           </div>
-          <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
+          <div class="mt-4 tiny:mt-3 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]">
             <MilkyWayMap />
             <div class="panel flex flex-col justify-center sm:px-7"><TravelTimes /></div>
           </div>
+        </section>
+
+        <section id="black-hole" role="tabpanel" aria-labelledby="tab-black-hole" tabindex="0" hidden>
+          <BlackHole />
         </section>
 
         <section id="time" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden>
@@ -127,6 +147,10 @@ const menu = [
             <IssTracker />
             <PictureOfTheDay />
           </div>
+        </section>
+
+        <section id="sky" role="tabpanel" aria-labelledby="tab-sky" tabindex="0" hidden>
+          <LiveSky />
         </section>
 
         <section id="play" role="tabpanel" aria-labelledby="tab-play" tabindex="0" hidden>

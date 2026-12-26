@@ -42,7 +42,9 @@ onPage(() => {
       show('speed', `${whole(iss.velocity)} km/h`);
       show('light', iss.visibility === 'daylight' ? 'In sunlight' : "In Earth's shadow");
       if (status?.textContent) status.textContent = '';
+      panel?.removeAttribute('data-offline');
     } catch {
+      panel?.setAttribute('data-offline', '');
       if (status) status.textContent = "Can't reach the tracker right now. Retrying…";
     }
   }

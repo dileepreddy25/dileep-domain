@@ -1,0 +1,72 @@
+---
+import { cities } from '../data/cities';
+
+// What you can see without a telescope.
+const bodies = [
+  { name: 'Moon', color: '#e8e6df', size: 26 },
+  { name: 'Mercury', color: '#c4b5a5', size: 9 },
+  { name: 'Venus', color: '#fef9c3', size: 15 },
+  { name: 'Mars', color: '#f87171', size: 11 },
+  { name: 'Jupiter', color: '#fdba74', size: 14 },
+  { name: 'Saturn', color: '#fde68a', size: 12 },
+];
+const facts = [
+  { key: 'moon', label: 'Moon today', source: 'US Naval Observatory' },
+  { key: 'clouds', label: 'Clouds now', source: 'Open-Meteo' },
+  { key: 'aurora', label: 'Northern lights', source: 'NOAA' },
+];
+---
+
+<div class="panel px-4 py-5 text-center sm:px-7 short:py-4" data-sky>
+  <h2 class="flex items-center justify-center gap-2 text-sm font-bold tracking-[0.14em] text-accent uppercase">
+    <span class="live-dot"></span>The Sky Right Now
+  </h2>
+  <div class="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-muted">
+    <label for="sky-place">Planets and Moon above</label>
+    <select id="sky-place" class="sky-place" data-place>
+      {cities.map(({ name }, index) => <option value={index}>{name}</option>)}
+      <option value="me">My location</option>
+    </select>
+  </div>
+
+  {/* The view all the way around: north, east, south, west and back to north. Height above the ground is up. */}
+  <div class="sky-view" data-view>
+    <div class="absolute inset-x-6 top-7 bottom-9">
+      {
+        bodies.map(({ name, color, size }) => (
+          <span class="sky-body" style={`--body: ${color}; --size: ${size}px`} data-body={name} hidden>
+            <span class="sky-ball" />
+            <span class="sky-name">{name}</span>
+          </span>
+        ))
+      }
+    </div>
+    <span class="absolute top-1.5 left-3 text-xs text-muted">Overhead</span>
+    <div class="sky-ground">
+      {['North', 'East', 'South', 'West', 'North'].map((side) => <span>{side}</span>)}
+    </div>
+  </div>
+
+  <p class="mt-3 flex min-h-12 items-center justify-center font-semibold text-balance sm:min-h-6 short:mt-2" aria-live="polite" data-sky-text>
+    Asking the sky…
+  </p>
+  <p class="text-sm text-balance text-muted" data-below></p>
+
+  <dl class="mt-3 grid gap-x-6 gap-y-3 border-t border-white/10 pt-3 text-left sm:grid-cols-3 short:mt-2">
+    {
+      facts.map(({ key, label, source }) => (
+        <div>
+          <dt class="text-xs font-bold tracking-[0.08em] text-accent uppercase">{label}</dt>
+          <dd class="font-bold" data-fact={key}>…</dd>
+          <dd class="min-h-5 text-sm text-muted" data-detail={key} />
+          <dd class="text-xs text-muted">Source: {source}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="mt-3 text-xs text-muted short:mt-2" data-updated>Live positions from visibleplanets.dev</p>
+</div>
+
+<script>
+  import '../scripts/live-sky.ts';
+</script>

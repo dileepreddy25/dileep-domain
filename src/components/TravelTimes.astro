@@ -31,13 +31,13 @@ function travelTime(kmPerHour: number) {
     {
       travelers.map(({ name, detail, kmPerHour, speed }) => (
         <tr class="border-t border-white/10">
-          <th class="py-2 pr-4 font-semibold" scope="row">
+          <th class="py-2 pr-4 font-semibold tiny:py-1 tiny:leading-snug" scope="row">
             {name}
             <span class="block text-sm font-normal text-muted">
               {[detail, speed ?? `${kmPerHour.toLocaleString('en-US')}\u00a0km/h`].filter(Boolean).join(' · ')}
             </span>
           </th>
-          <td class="py-2 text-right text-base min-[375px]:whitespace-nowrap font-bold text-accent tabular-nums sm:text-xl">
+          <td class="py-2 tiny:py-1 text-right text-base min-[375px]:whitespace-nowrap font-bold text-accent tabular-nums sm:text-xl">
             {travelTime(kmPerHour)} years
           </td>
         </tr>
@@ -45,4 +45,9 @@ function travelTime(kmPerHour: number) {
     }
   </tbody>
 </table>
-<p class="mt-2 text-sm text-muted">For comparison, the universe is about 13.8 billion years old.</p>
+<p class="mt-2 text-center text-sm text-muted tiny:hidden">For comparison, the universe is about 13.8 billion years old.</p>
+<div class="mt-5 text-center tiny:mt-4">
+  <a href="#black-hole" class="btn btn-featured short:py-2 tiny:py-1.5" data-go-to="black-hole">
+    You've arrived. Look inside&nbsp;→
+  </a>
+</div>
