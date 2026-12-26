@@ -6,27 +6,30 @@ const thisYear = new Date().getFullYear();
 
 /**
  * What happened when, in years ago, oldest first. Ages are rounded, and the older ones are best estimates.
- * `row` is the label's height on the drawing, 0 being the lowest. Events close in time need rising rows, so that
- * no label sits on another event's line.
+ * `rows` is the label's height on the drawing, 0 being the lowest: first on wide screens (3 rows), then on phones
+ * (5 rows). They were worked out so that no two labels touch at any zoom, so check again after changing an event.
+ * `startsAtLine` puts the label to the right of its line instead of the left, for events at the left edge.
  */
-export const events: { name: string; age: number; row: 0 | 1 | 2 }[] = [
-  { name: 'The Big Bang', age: UNIVERSE, row: 0 },
-  { name: 'The Sun and Earth form', age: 4.6e9, row: 1 },
-  { name: 'First signs of life', age: 3.7e9, row: 2 },
-  { name: 'First animals', age: 600e6, row: 0 },
-  { name: 'First dinosaurs', age: 230e6, row: 1 },
-  { name: 'Dinosaurs die out', age: 66e6, row: 2 },
-  { name: 'The human family begins', age: 6e6, row: 0 },
-  { name: 'First stone tools', age: 3.3e6, row: 1 },
-  { name: 'Our species appears', age: 300e3, row: 2 },
-  { name: 'Early cave paintings', age: 50e3, row: 2 },
-  { name: 'Farming begins', age: 12e3, row: 0 },
-  { name: 'Indus Valley Civilization', age: 5300, row: 1 },
-  { name: 'The Great Pyramid', age: 4600, row: 2 },
-  { name: 'India invents zero. Maths levels up.', age: thisYear - 628, row: 0 },
-  { name: 'Galileo’s telescope', age: thisYear - 1609, row: 1 },
-  { name: 'First airplane flight', age: thisYear - 1903, row: 2 },
-  { name: 'The World Wide Web', age: thisYear - 1991, row: 0 },
+export const events: { name: string; age: number; rows: [number, number]; startsAtLine?: boolean }[] = [
+  { name: 'The Big Bang', age: UNIVERSE, rows: [2, 4], startsAtLine: true },
+  { name: 'First stars light up', age: 13.6e9, rows: [1, 3], startsAtLine: true },
+  { name: 'The Milky Way takes shape', age: 13e9, rows: [0, 2], startsAtLine: true },
+  { name: 'The Sun and Earth form', age: 4.6e9, rows: [1, 0] },
+  { name: 'First signs of life', age: 3.7e9, rows: [2, 1] },
+  { name: 'First animals', age: 600e6, rows: [0, 2] },
+  { name: 'First dinosaurs', age: 230e6, rows: [1, 3] },
+  { name: 'Dinosaurs die out', age: 66e6, rows: [2, 4] },
+  { name: 'The human family begins', age: 6e6, rows: [0, 0] },
+  { name: 'First stone tools', age: 3.3e6, rows: [1, 1] },
+  { name: 'Our species appears', age: 300e3, rows: [0, 2] },
+  { name: 'Early cave paintings', age: 50e3, rows: [0, 0] },
+  { name: 'Farming begins', age: 12e3, rows: [0, 1] },
+  { name: 'Indus Valley Civilization', age: 5300, rows: [1, 2] },
+  { name: 'The Great Pyramid', age: 4600, rows: [2, 3] },
+  { name: 'India invents zero. Maths levels up.', age: thisYear - 628, rows: [0, 4] },
+  { name: 'Galileo’s telescope', age: thisYear - 1609, rows: [1, 0] },
+  { name: 'First airplane flight', age: thisYear - 1903, rows: [0, 1] },
+  { name: 'The World Wide Web', age: thisYear - 1991, rows: [1, 2] },
 ];
 
 /** The line of text under the timeline. The first one whose `from` (years shown) fits is used. */

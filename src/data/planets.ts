@@ -30,8 +30,8 @@ export const planets: Planet[] = [
     colors: ['#fecdd3', '#e11d48'],
   },
   {
-    name: 'The Lab',
-    text: "Where I explore new tools and try to build something with them. You're standing in one of the experiments: this website.",
+    name: 'The Launchpad',
+    text: "Where I explore new tools and try to get something off the ground. One successful launch so far: this website.",
     size: 30,
     colors: ['#bfdbfe', '#2563eb'],
     ringed: true,

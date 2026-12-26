@@ -10,14 +10,33 @@ import Playground from '../components/Playground.astro';
 import SolarSystem from '../components/SolarSystem.astro';
 import TravelTimes from '../components/TravelTimes.astro';
 
-// To add a section: add it here, then add a matching panel below.
-const sections = [
-  { id: 'log', name: 'My Mission Log' },
-  { id: 'system', name: 'My Solar System' },
-  { id: 'journey', name: 'Journey to the Center' },
-  { id: 'now', name: 'Now in Space' },
-  { id: 'play', name: 'Space Playground' },
-  { id: 'time', name: 'Cosmic Time' },
+// To add a page: add it to a section here, then add a matching panel below. `icon` is an SVG path, 24 by 24.
+const menu = [
+  {
+    title: 'Meet the Astronaut',
+    // A helmet with its visor.
+    icon: 'M12 3a8.5 8.5 0 0 0-8.5 8.5V16a4 4 0 0 0 4 4h9a4 4 0 0 0 4-4v-4.5A8.5 8.5 0 0 0 12 3ZM10 8.5h4a3 3 0 0 1 3 3v.5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-.5a3 3 0 0 1 3-3Z',
+    items: [
+      { id: 'log', name: 'My Mission Log' },
+      { id: 'system', name: 'My Solar System' },
+    ],
+  },
+  {
+    title: 'Explore the Cosmos',
+    // A compass.
+    icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z',
+    items: [
+      { id: 'journey', name: 'Journey to the Center' },
+      { id: 'time', name: 'Cosmic Time' },
+      { id: 'now', name: 'Now in Space' },
+    ],
+  },
+  {
+    title: 'Take a Break',
+    // A game controller.
+    icon: 'M7.5 7h9a5 5 0 0 1 4.9 4l.6 3.5a2.7 2.7 0 0 1-4.7 2.2L15.5 15h-7l-1.8 1.7A2.7 2.7 0 0 1 2 14.5l.6-3.5a5 5 0 0 1 4.9-4ZM8.5 9.5v3M7 11h3M15.5 11h.01',
+    items: [{ id: 'play', name: 'Space Playground' }],
+  },
 ];
 ---
 
@@ -35,21 +54,31 @@ const sections = [
         <h1 class="text-gradient mb-5 ml-[calc(1rem+1px)] text-3xl font-extrabold tracking-tight">My Orbit</h1>
         <div class="tab-list" role="tablist" aria-label="Orbit sections" aria-orientation="vertical" data-tabs>
           {
-            sections.map(({ id, name }, index) => (
-              <button
-                class="tab"
-                type="button"
-                role="tab"
-                id={`tab-${id}`}
-                aria-controls={id}
-                aria-selected={index === 0 ? 'true' : 'false'}
-                tabindex={index === 0 ? 0 : -1}
-              >
-                {name}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                  <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
+            menu.map(({ title, icon, items }) => (
+              <div class="tab-section" role="presentation">
+                <p class="tab-section-title" role="presentation">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d={icon} stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  {title}
+                </p>
+                {items.map(({ id, name }) => (
+                  <button
+                    class="tab"
+                    type="button"
+                    role="tab"
+                    id={`tab-${id}`}
+                    aria-controls={id}
+                    aria-selected={id === 'log' ? 'true' : 'false'}
+                    tabindex={id === 'log' ? 0 : -1}
+                  >
+                    {name}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                      <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
             ))
           }
         </div>
@@ -88,6 +117,10 @@ const sections = [
           </div>
         </section>
 
+        <section id="time" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden>
+          <CosmicTime />
+        </section>
+
         <section id="now" role="tabpanel" aria-labelledby="tab-now" tabindex="0" hidden>
           <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <IssTracker />
@@ -97,10 +130,6 @@ const sections = [
 
         <section id="play" role="tabpanel" aria-labelledby="tab-play" tabindex="0" hidden>
           <Playground />
-        </section>
-
-        <section id="time" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden>
-          <CosmicTime />
         </section>
       </div>
     </div>

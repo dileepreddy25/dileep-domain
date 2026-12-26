@@ -106,16 +106,18 @@ onPage(() => {
       }
     }
 
-    // Events, in three rows so that neighbors never overlap.
-    const size = width < 500 ? 11 : 13;
+    // Events, in rows so that labels never overlap.
+    const phone = width < 500;
+    const size = phone ? 11 : 13;
     const high = Math.max(line - height * 0.62, size * 2 + 6);
-    const low = Math.max(line - height * 0.2, high + (size * 2 + 8) * 2);
-    const rows = [low, (low + high) / 2, high];
+    const last = phone ? 4 : 2;
+    const low = Math.max(line - height * (phone ? 0.13 : 0.2), high + (size * 2 + 8) * last);
+    const rowTop = (row: number) => low + ((high - low) * row) / last;
     const visible = events
       .map((event) => {
         const part = event.age / shown;
         const opacity = fade(part, 0.07, 0.16) * (1 - fade(part, 1.01, 1.08));
-        return { ...event, opacity, x: today - part * length, top: rows[event.row] };
+        return { ...event, opacity, x: today - part * length, top: rowTop(event.rows[phone ? 1 : 0]) };
       })
       .filter(({ opacity }) => opacity > 0);
     for (const { x, top, opacity } of visible) {
@@ -128,13 +130,13 @@ onPage(() => {
       ctx.fill();
     }
     ctx.textAlign = 'left';
-    for (const { name, age, x, top, opacity } of visible) {
+    for (const { name, age, x, top, opacity, startsAtLine } of visible) {
       const when = `${years(age)} ago`;
       ctx.font = `600 ${size}px ${font}`;
       const nameWidth = ctx.measureText(name).width;
       ctx.font = `400 ${size - 1}px ${font}`;
-      const left = Math.max(2, x - Math.max(nameWidth, ctx.measureText(when).width) + 4);
       const textWidth = Math.max(nameWidth, ctx.measureText(when).width);
+      const left = Math.max(2, startsAtLine ? x - 4 : x - textWidth + 4);
       // Clears stars and other events' lines from behind the text.
       ctx.globalCompositeOperation = 'destination-out';
       ctx.globalAlpha = opacity;
